@@ -1,0 +1,25 @@
+@reference "../../../../../../../../../styles.scss";
+
+:host {
+  @apply block;
+}
+
+.coupon-summary-head {
+  @apply mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-outline-variant bg-surface-container-low px-4 py-3;
+}
+
+.coupon-summary-code {
+  @apply font-mono text-title-lg font-bold tracking-wide break-all text-on-surface;
+}
+
+.coupon-summary-list {
+  @apply m-0 flex list-none flex-col gap-3 p-0;
+}
+
+.coupon-summary-line {
+  @apply flex items-start gap-2 text-body text-on-surface;
+}
+
+.coupon-summary-icon {
+  @apply mt-0.5 shrink-0 text-[length:theme(--spacing-icon-xs)] text-primary;
+}

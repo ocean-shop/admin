@@ -83,6 +83,25 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'shop/:shopId/coupons',
+        loadComponent: () =>
+          import('./modules/admin/pages/shop/pages/coupons/coupons').then((m) => m.Coupons),
+      },
+      {
+        path: 'shop/:shopId/coupons/create',
+        loadComponent: () =>
+          import('./modules/admin/pages/shop/pages/coupons-editor/coupons-editor').then(
+            (m) => m.CouponsEditor,
+          ),
+      },
+      {
+        path: 'shop/:shopId/coupons/:couponId/update',
+        loadComponent: () =>
+          import('./modules/admin/pages/shop/pages/coupons-editor/coupons-editor').then(
+            (m) => m.CouponsEditor,
+          ),
+      },
+      {
         path: 'shop/:shopId/reviews',
         loadComponent: () =>
           import('./modules/admin/pages/shop/pages/reviews/reviews').then((m) => m.Reviews),

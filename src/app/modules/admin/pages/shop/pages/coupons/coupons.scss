@@ -1,0 +1,21 @@
+@reference "../../../../../../../styles.scss";
+
+.coupons-card {
+  @apply overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-xs;
+}
+
+.coupons-tabs {
+  @apply px-3 pt-1;
+}
+
+.coupons-pagination {
+  @apply w-full;
+}
+
+.coupons-modal-text {
+  @apply m-0 text-body text-on-surface-variant;
+}
+
+.coupons-modal-code {
+  @apply font-mono text-on-surface;
+}

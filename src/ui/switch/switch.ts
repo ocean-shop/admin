@@ -16,6 +16,8 @@ export class Switch {
   /** Accessible name when the visible label is only a state ("Увімкнено"). */
   public readonly ariaLabel = input<string>('');
   public readonly labelPosition = input<SwitchLabelPosition>('end');
+  /** Keeps the label for screen readers only (e.g. a switch inside a table row). */
+  public readonly labelHidden = input<boolean>(false);
   public readonly control = input<any>();
   public readonly checked = input<boolean>(false);
   public readonly disabled = input<boolean>(false);

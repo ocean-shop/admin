@@ -26,7 +26,7 @@
     (change)="onChange($event)"
   />
   }
-  <span class="admin-switch-text">
+  <span class="admin-switch-text" [class.sr-only]="labelHidden()">
     <span class="admin-switch-label">{{ label() }}</span>
     @if (description()) {
     <span class="admin-switch-description">{{ description() }}</span>

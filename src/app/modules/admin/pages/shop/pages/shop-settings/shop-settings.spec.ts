@@ -6,6 +6,7 @@ import { ToasterService } from '@core/services/toaster/toaster.service';
 import { flushQueries } from '@testing/flush-async';
 import { provideTestQueryClient } from '@testing/query-client-test.provider';
 import {
+  SHOP_FEATURE_OPTIONS,
   SHOP_DEFAULT_COLOR_SCHEME,
   SHOP_SETTINGS_STATUS_VIEWS,
   SHOP_SETTINGS_TEXTS,
@@ -106,7 +107,9 @@ describe('ShopSettings', () => {
     await setup();
 
     expect(mockService.getShopSettings).toHaveBeenCalledWith('shop-1');
-    expect(element.querySelectorAll('app-shop-feature-toggle')).toHaveLength(4);
+    expect(element.querySelectorAll('app-shop-feature-toggle')).toHaveLength(
+      SHOP_FEATURE_OPTIONS.length,
+    );
     expect(element.querySelectorAll('app-shop-color-row')).toHaveLength(18);
     expect(component.formModel().features.useUkrposhta).toBe(true);
     expect(component.formModel().colors.accent).toBe('#123456');

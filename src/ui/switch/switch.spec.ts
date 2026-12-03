@@ -52,6 +52,16 @@ describe('Switch', () => {
     );
   });
 
+  it('hides the label visually only when labelHidden is set', async () => {
+    const text = (): Element | null => element.querySelector('.admin-switch-text');
+    expect(text()?.classList).not.toContain('sr-only');
+
+    fixture.componentRef.setInput('labelHidden', true);
+    await fixture.whenStable();
+
+    expect(text()?.classList).toContain('sr-only');
+  });
+
   it('applies aria-label and the start label position', async () => {
     fixture.componentRef.setInput('ariaLabel', 'Доставка Укрпоштою');
     fixture.componentRef.setInput('labelPosition', 'start');

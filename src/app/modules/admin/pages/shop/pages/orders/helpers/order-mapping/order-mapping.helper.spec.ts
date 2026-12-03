@@ -150,6 +150,15 @@ describe('order-mapping.helper', () => {
     expect(rows).toHaveLength(6);
   });
 
+  it('buildOrderInfoRows adds the promo code row only when a code was applied', () => {
+    expect(buildOrderInfoRows({ couponCode: 'WINTER15' }).at(-1)).toEqual({
+      label: ORDERS_TEXTS.INFO_COUPON_LABEL,
+      value: 'WINTER15',
+      mono: true,
+    });
+    expect(buildOrderInfoRows({ couponCode: '  ' })).toHaveLength(6);
+  });
+
   it('buildOrderInfoRows leaves unknown statuses without a tone', () => {
     expect(buildOrderInfoRows({ status: 'weird' })[3].tone).toBeUndefined();
   });
@@ -163,6 +172,15 @@ describe('order-mapping.helper', () => {
         { label: ORDERS_TEXTS.SUMMARY_DISCOUNT_LABEL, value: '−10.00' },
         { label: ORDERS_TEXTS.SUMMARY_TOTAL_LABEL, value: '90.00', emphasis: true },
       ]);
+    });
+
+    it('names the discount after the applied promo code', () => {
+      expect(
+        buildOrderSummaryRows({ discountAmount: '50.00', couponCode: ' WINTER15 ' })[1],
+      ).toEqual({
+        label: `${ORDERS_TEXTS.SUMMARY_COUPON_DISCOUNT_LABEL} WINTER15`,
+        value: '−50.00',
+      });
     });
 
     it('skips the discount row when there is no discount', () => {

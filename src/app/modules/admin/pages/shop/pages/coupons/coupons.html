@@ -1,0 +1,121 @@
+<app-page-layout>
+  <app-breadcrumbs [items]="breadcrumbItems()" />
+
+  <app-page-header [title]="textData.PAGE_TITLE" [description]="textData.PAGE_DESCRIPTION">
+    <app-button
+      [label]="textData.CREATE_LABEL"
+      [icon]="icons.CREATE"
+      [iconLeading]="true"
+      [fullWidth]="false"
+      [disabled]="!isShopContextReady()"
+      (click)="onCreate()"
+    />
+  </app-page-header>
+
+  @if (!isShopContextReady()) {
+  <app-state-message tone="warning" [message]="textData.SHOP_ID_REQUIRED_MESSAGE" />
+  }
+
+  <app-filter-bar (applied)="onApplyFilters()">
+    <app-filter-input
+      filterFields
+      [inputId]="searchInputId"
+      [label]="textData.SEARCH_LABEL"
+      [placeholder]="textData.SEARCH_PLACEHOLDER"
+      [value]="searchInput()"
+      [disabled]="!isShopContextReady()"
+      (valueChange)="searchInput.set($event)"
+    />
+    <app-filter-actions
+      filterControls
+      [applyLabel]="textData.FILTER_APPLY_LABEL"
+      [resetLabel]="textData.FILTER_RESET_LABEL"
+      [applyDisabled]="isFilterDisabled()"
+      [resetDisabled]="isFilterDisabled()"
+      (cleared)="onResetFilters()"
+    />
+  </app-filter-bar>
+
+  @if (hasError()) {
+  <app-state-message [message]="textData.LOAD_ERROR_MESSAGE" />
+  }
+
+  <section class="coupons-card" [attr.aria-label]="textData.TABLE_LABEL">
+    <app-tabs
+      class="coupons-tabs"
+      [items]="tabItems()"
+      [selectedValue]="activeTab()"
+      [ariaLabel]="textData.TABS_LABEL"
+      (valueChange)="onTabSelect($event)"
+    />
+
+    @if (isEmpty()) {
+    <app-empty-state
+      [title]="textData.EMPTY_TITLE"
+      [text]="textData.EMPTY_TEXT"
+      [icon]="icons.EMPTY"
+    >
+      <app-button
+        [label]="textData.CREATE_LABEL"
+        [icon]="icons.CREATE"
+        [iconLeading]="true"
+        [fullWidth]="false"
+        (click)="onCreate()"
+      />
+    </app-empty-state>
+    } @else {
+    <app-coupons-table
+      [coupons]="coupons()"
+      [loading]="isLoading()"
+      [pendingCouponId]="pendingCouponId()"
+      (copyCode)="onCopyCode($event)"
+      (activeChange)="onActiveChange($event)"
+      (editCoupon)="onEdit($event)"
+      (deleteCoupon)="onDelete($event)"
+    />
+    }
+  </section>
+
+  @if (totalItems() > pageSize) {
+  <app-pagination
+    class="coupons-pagination"
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize"
+    [totalItems]="totalItems()"
+    [totalPages]="totalPages()"
+    [label]="textData.PAGINATION_LABEL"
+    (pageChange)="onPageChange($event)"
+  />
+  }
+
+  <app-confirm-modal
+    [isOpen]="isDeleteModalOpen()"
+    [title]="textData.MODAL_DELETE_TITLE"
+    [confirmLabel]="textData.MODAL_DELETE_CONFIRM_LABEL"
+    [message]="textData.MODAL_DELETE_MESSAGE"
+    [highlight]="selectedCode()"
+    [suffix]="textData.MODAL_DELETE_MESSAGE_SUFFIX"
+    [loading]="isActionLoading()"
+    (closed)="onCloseModal()"
+    (confirmed)="onConfirmDelete()"
+  />
+
+  <app-modal
+    size="sm"
+    [isOpen]="isBlockedModalOpen()"
+    [isDanger]="true"
+    [title]="textData.MODAL_BLOCKED_TITLE"
+    [confirmLabel]="textData.MODAL_BLOCKED_CONFIRM_LABEL"
+    [cancelLabel]="textData.MODAL_BLOCKED_CANCEL_LABEL"
+    [showFooter]="canDeactivateSelected()"
+    [confirmLoading]="isActionLoading()"
+    (closed)="onCloseModal()"
+    (confirmed)="onDeactivateSelected()"
+  >
+    <p class="coupons-modal-text">
+      {{ textData.MODAL_BLOCKED_MESSAGE_PREFIX }}
+      <strong class="coupons-modal-code">{{ selectedCode() }}</strong>
+      {{ textData.MODAL_BLOCKED_MESSAGE_SUFFIX }}
+    </p>
+  </app-modal>
+</app-page-layout>

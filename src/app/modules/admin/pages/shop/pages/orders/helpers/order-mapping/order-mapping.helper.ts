@@ -117,9 +117,17 @@ export const buildOrderItemRows = (items: OrderProductApiItem[]): TableRowData[]
     total: formatAmount((item.quantity || ORDER_ITEM_DEFAULT_QUANTITY) * Number(item.unitPrice)),
   }));
 
+/** Code of the promo code applied to the order; empty when none. */
+export const resolveOrderCouponCode = (order: OrderApiItem): string =>
+  toTrimmedString(order.couponCode);
+
 export const buildOrderInfoRows = (order: OrderApiItem): InfoListRow[] => {
   const paymentStatus = formatOrderPaymentStatusLabel(order.paymentStatus);
   const status = formatOrderStatusLabel(order.status);
+  const couponCode = resolveOrderCouponCode(order);
+  const couponRows: InfoListRow[] = couponCode
+    ? [{ label: ORDERS_TEXTS.INFO_COUPON_LABEL, value: couponCode, mono: true }]
+    : [];
 
   return [
     {
@@ -139,17 +147,21 @@ export const buildOrderInfoRows = (order: OrderApiItem): InfoListRow[] => {
     },
     { label: ORDERS_TEXTS.INFO_CREATED_LABEL, value: formatDate(order.createdAt) },
     { label: ORDERS_TEXTS.INFO_UPDATED_LABEL, value: formatDate(order.updatedAt) },
+    ...couponRows,
   ];
 };
 
-/** Subtotal, discount (only when present) and the grand total under the items table. */
+/** Subtotal, discount (only when present, named after its promo code) and the grand total. */
 export const buildOrderSummaryRows = (order: OrderApiItem): InfoListRow[] => {
   const discount = Number(order.discountAmount);
+  const couponCode = resolveOrderCouponCode(order);
   const discountRows: InfoListRow[] =
     discount > 0
       ? [
           {
-            label: ORDERS_TEXTS.SUMMARY_DISCOUNT_LABEL,
+            label: couponCode
+              ? `${ORDERS_TEXTS.SUMMARY_COUPON_DISCOUNT_LABEL} ${couponCode}`
+              : ORDERS_TEXTS.SUMMARY_DISCOUNT_LABEL,
             value: `${ORDER_DISCOUNT_SIGN}${formatAmount(order.discountAmount)}`,
           },
         ]

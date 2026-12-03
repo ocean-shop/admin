@@ -1,0 +1,105 @@
+@reference "../../../../../../../../../styles.scss";
+
+:host {
+  @apply block w-full;
+}
+
+.coupons-scroll {
+  @apply overflow-x-auto;
+}
+
+.coupons-table {
+  @apply w-full min-w-[1080px] border-separate border-spacing-0;
+}
+
+.coupons-head-cell {
+  @apply h-11 border-b border-outline-variant bg-surface-container-low px-4 text-left text-label-sm whitespace-nowrap text-on-surface-variant first:pl-5 last:pr-5;
+}
+
+.coupons-row {
+  @apply transition-colors duration-100 hover:bg-primary/5;
+}
+
+.coupons-cell {
+  @apply h-row border-b border-outline-variant px-4 py-3 align-middle text-body text-on-surface first:pl-5 last:pr-5;
+}
+
+.coupons-row:last-child .coupons-cell {
+  @apply border-b-0;
+}
+
+.coupons-narrow {
+  @apply w-[1%] whitespace-nowrap;
+}
+
+.coupons-code-line {
+  @apply inline-flex items-center gap-1;
+}
+
+.coupons-code {
+  @apply font-mono text-body font-bold tracking-wide text-on-surface transition-ui hover:text-primary hover:underline focus-visible:focus-ring;
+}
+
+.coupons-main {
+  @apply block font-semibold tabular-nums;
+}
+
+.coupons-line {
+  @apply block whitespace-nowrap tabular-nums;
+}
+
+.coupons-sub {
+  @apply block text-caption text-on-surface-variant;
+}
+
+.coupons-sub-icon {
+  @apply mt-0.5 flex items-center gap-1;
+}
+
+.coupons-icon-xs {
+  @apply text-[length:theme(--spacing-icon-xs)];
+}
+
+.coupons-usage {
+  @apply font-medium;
+}
+
+.coupons-progress {
+  @apply my-1 block h-1 w-24 overflow-hidden rounded-full bg-surface-container-high;
+}
+
+.coupons-progress-bar {
+  @apply block h-full rounded-full bg-primary;
+}
+
+.coupons-progress-bar-full {
+  @apply bg-warning;
+}
+
+.coupons-actions {
+  @apply inline-flex items-center justify-end gap-1;
+}
+
+.coupons-icon-btn {
+  @apply inline-flex size-9 items-center justify-center rounded-full text-on-surface-variant transition-ui hover:bg-surface-container-high hover:text-on-surface focus-visible:focus-ring;
+}
+
+.coupons-icon-btn-primary {
+  @apply hover:text-primary;
+}
+
+.coupons-icon-btn-danger {
+  @apply hover:bg-error/10 hover:text-error;
+}
+
+.coupons-loading {
+  @apply relative;
+}
+
+.coupons-loading-bar {
+  @apply absolute top-0 left-0 block h-[3px] w-2/5 animate-slide rounded-full bg-primary;
+}
+
+.coupons-state {
+  @apply m-0 px-6 py-6 text-body text-on-surface-variant;
+}
