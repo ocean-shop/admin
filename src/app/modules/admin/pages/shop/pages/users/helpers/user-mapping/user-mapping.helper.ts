@@ -45,10 +45,25 @@ export const buildUserOtpRows = (user: UserApiItem | null): TableRowData[] =>
 
 export const buildUserSessionRows = (user: UserApiItem | null): TableRowData[] =>
   (Array.isArray(user?.sessions) ? user.sessions : []).map((session) => ({
+    id: session.id?.trim() ?? '',
     userAgent: formatText(session.userAgent ?? session.user_agent),
     ipAddress: formatText(session.ipAddress ?? session.ip_address),
     deviceName: formatText(session.deviceName ?? session.device_name),
+    createdAt: formatDate(session.createdAt ?? session.created_at),
   }));
+
+/** Human-readable session name for the confirmation modal: user agent and IP. */
+export const buildUserSessionLabel = (row: TableRowData | null): string =>
+  row ? `${formatText(row['userAgent'])} (${formatText(row['ipAddress'])})` : '';
+
+/** The user with one session dropped, for an instant UI update after a forced logout. */
+export const removeUserSession = (
+  user: UserApiItem | undefined,
+  sessionId: string,
+): UserApiItem | undefined =>
+  user && Array.isArray(user.sessions)
+    ? { ...user, sessions: user.sessions.filter((session) => session.id !== sessionId) }
+    : user;
 
 export const buildUserRoleRows = (user: UserApiItem | null): InfoListRow[] => {
   const role = user?.role;

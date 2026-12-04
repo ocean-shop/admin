@@ -42,7 +42,17 @@ export const USERS_TEXTS = {
   USER_ROLE_TITLE: 'Роль',
   USER_DETAIL_LOAD_ERROR: 'Не вдалося завантажити деталі користувача.',
   USER_ROLE_EMPTY_STATE: 'Роль користувача відсутня.',
+  SESSION_CREATED_AT_LABEL: 'Вхід',
+  SESSION_REVOKE_LABEL: 'Розлогінити користувача',
+  SESSION_REVOKE_MODAL_TITLE: 'Примусовий вихід',
+  SESSION_REVOKE_CONFIRM_LABEL: 'Розлогінити',
+  SESSION_REVOKE_MESSAGE: 'Завершити сесію',
+  SESSION_REVOKE_MESSAGE_SUFFIX:
+    '? Користувача буде одразу вилогінено на цьому пристрої, і йому доведеться увійти знову.',
+  SESSION_REVOKE_SUCCESS_TITLE: 'Сесію завершено, користувача вилогінено',
 } as const;
+
+export const USER_SESSION_REVOKE_ICON = 'logout';
 
 export const USERS_SECTION_PATH = 'users';
 export const USERS_PAGE_SIZE = 20;
@@ -80,4 +90,5 @@ export const USER_SESSION_TABLE_COLUMNS: TableColumn[] = [
   { key: 'userAgent', header: USERS_TEXTS.SESSION_USER_AGENT_LABEL },
   { key: 'ipAddress', header: USERS_TEXTS.SESSION_IP_ADDRESS_LABEL, mono: true },
   { key: 'deviceName', header: USERS_TEXTS.SESSION_DEVICE_NAME_LABEL },
+  { key: 'createdAt', header: USERS_TEXTS.SESSION_CREATED_AT_LABEL },
 ];

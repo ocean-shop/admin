@@ -7,6 +7,9 @@ export type UserOtpApiItem = {
 };
 
 export type UserSessionApiItem = {
+  id?: string | null;
+  createdAt?: string | null;
+  created_at?: string | null;
   userAgent?: string | null;
   user_agent?: string | null;
   ipAddress?: string | null;
@@ -63,4 +66,13 @@ export type User = {
   mobileNumber: string;
   isActive: string;
   createdAt: string;
+};
+
+export type UserSessionRevokePayload = {
+  userId: string;
+  sessionId: string;
+};
+
+export type UserSessionRevokeResponse = {
+  message?: string | null;
 };
