@@ -1,0 +1,210 @@
+<app-page-layout>
+  <form class="coupons-editor-form" novalidate (submit)="onSubmit($event)">
+    <app-breadcrumbs [items]="breadcrumbItems()" />
+
+    <app-page-header [title]="pageTitle()" [description]="pageDescription()" />
+
+    @if (!shopId()) {
+    <app-state-message tone="warning" [message]="textData.SHOP_ID_REQUIRED_MESSAGE" />
+    } @if (hasError()) {
+    <app-state-message [message]="textData.LOAD_ERROR_MESSAGE" />
+    } @if (isLoading()) {
+    <app-state-message [message]="textData.LOADING_MESSAGE" />
+    } @if (isReady()) {
+    <div class="coupons-editor-layout">
+      <div class="coupons-editor-main">
+        <app-section-card [title]="textData.MAIN_TITLE" [icon]="icons.MAIN">
+          <div class="coupons-editor-body">
+            <div class="coupons-editor-code-row">
+              <div class="coupons-editor-field coupons-editor-grow">
+                <app-input
+                  [id]="fieldIds.CODE"
+                  [label]="textData.CODE_LABEL"
+                  [placeholder]="textData.CODE_PLACEHOLDER"
+                  [control]="couponForm.code"
+                />
+                <p class="coupons-editor-help">{{ textData.CODE_HELP }}</p>
+              </div>
+              <app-button
+                class="coupons-editor-generate"
+                variant="secondary"
+                [label]="textData.GENERATE_LABEL"
+                [icon]="icons.GENERATE"
+                [iconLeading]="true"
+                [fullWidth]="false"
+                (click)="onGenerateCode()"
+              />
+            </div>
+            <app-switch
+              labelPosition="start"
+              class="coupons-editor-toggle"
+              [id]="fieldIds.ACTIVE"
+              [label]="textData.ACTIVE_LABEL"
+              [description]="textData.ACTIVE_DESCRIPTION"
+              [control]="couponForm.isActive"
+            />
+          </div>
+        </app-section-card>
+
+        <app-section-card [title]="textData.DISCOUNT_TITLE" [icon]="icons.DISCOUNT">
+          <div class="coupons-editor-body">
+            <app-radio-group
+              [name]="typeRadioName"
+              [label]="textData.TYPE_LABEL"
+              [options]="typeOptions"
+              [selectedValue]="formModel().type"
+              (valueChange)="onTypeChange($event)"
+            />
+            <div class="coupons-editor-grid">
+              <div class="coupons-editor-field">
+                <app-input
+                  type="number"
+                  [id]="fieldIds.VALUE"
+                  [label]="valueLabel()"
+                  [control]="couponForm.value"
+                />
+                <p class="coupons-editor-help">{{ valueHelp() }}</p>
+              </div>
+              @if (isPercentage()) {
+              <div class="coupons-editor-field">
+                <app-input
+                  type="number"
+                  [id]="fieldIds.MAX_DISCOUNT"
+                  [label]="textData.MAX_DISCOUNT_LABEL"
+                  [disabled]="formModel().unlimitedMaxDiscount"
+                  [control]="couponForm.maxDiscountAmount"
+                />
+                <app-checkbox
+                  [id]="fieldIds.UNLIMITED_MAX_DISCOUNT"
+                  [label]="textData.UNLIMITED_LABEL"
+                  [control]="couponForm.unlimitedMaxDiscount"
+                />
+              </div>
+              }
+            </div>
+          </div>
+        </app-section-card>
+
+        <app-section-card [title]="textData.CONDITIONS_TITLE" [icon]="icons.CONDITIONS">
+          <div class="coupons-editor-body">
+            <div class="coupons-editor-field coupons-editor-half">
+              <app-input
+                type="number"
+                [id]="fieldIds.MIN_ORDER"
+                [label]="textData.MIN_ORDER_LABEL"
+                [placeholder]="textData.MIN_ORDER_PLACEHOLDER"
+                [control]="couponForm.minOrderAmount"
+              />
+              <p class="coupons-editor-help">{{ textData.MIN_ORDER_HELP }}</p>
+            </div>
+            <app-switch
+              labelPosition="start"
+              class="coupons-editor-toggle"
+              [id]="fieldIds.EXCLUDE_SALE"
+              [label]="textData.EXCLUDE_SALE_LABEL"
+              [description]="textData.EXCLUDE_SALE_DESCRIPTION"
+              [control]="couponForm.excludeSaleItems"
+            />
+            <p class="coupons-editor-note">
+              <span class="material-symbols-outlined coupons-editor-note-icon" aria-hidden="true"
+                >{{ icons.INFO }}</span
+              >
+              <span>{{ textData.SINGLE_COUPON_NOTE }}</span>
+            </p>
+          </div>
+        </app-section-card>
+
+        <app-section-card [title]="textData.PERIOD_TITLE" [icon]="icons.PERIOD">
+          <div class="coupons-editor-body">
+            <div class="coupons-editor-grid">
+              <app-input
+                type="date"
+                [id]="fieldIds.STARTS_AT"
+                [label]="textData.STARTS_AT_LABEL"
+                [control]="couponForm.startsAt"
+              />
+              <app-input
+                type="date"
+                [id]="fieldIds.ENDS_AT"
+                [label]="textData.ENDS_AT_LABEL"
+                [disabled]="formModel().noEndDate"
+                [control]="couponForm.endsAt"
+              />
+            </div>
+            <app-checkbox
+              [id]="fieldIds.NO_END"
+              [label]="textData.NO_END_LABEL"
+              [control]="couponForm.noEndDate"
+            />
+            <p class="coupons-editor-help">{{ textData.PERIOD_HELP }}</p>
+          </div>
+        </app-section-card>
+
+        <app-section-card [title]="textData.LIMITS_TITLE" [icon]="icons.LIMITS">
+          <div class="coupons-editor-body">
+            <div class="coupons-editor-grid">
+              <div class="coupons-editor-field">
+                <app-input
+                  type="number"
+                  [id]="fieldIds.USAGE_LIMIT"
+                  [label]="textData.USAGE_LIMIT_LABEL"
+                  [disabled]="formModel().unlimitedUsage"
+                  [control]="couponForm.usageLimit"
+                />
+                <app-checkbox
+                  [id]="fieldIds.UNLIMITED_USAGE"
+                  [label]="textData.UNLIMITED_LABEL"
+                  [control]="couponForm.unlimitedUsage"
+                />
+              </div>
+              <div class="coupons-editor-field">
+                <app-input
+                  type="number"
+                  [id]="fieldIds.PER_CUSTOMER"
+                  [label]="textData.PER_CUSTOMER_LABEL"
+                  [disabled]="formModel().unlimitedPerCustomer"
+                  [control]="couponForm.usageLimitPerCustomer"
+                />
+                <app-checkbox
+                  [id]="fieldIds.UNLIMITED_PER_CUSTOMER"
+                  [label]="textData.UNLIMITED_LABEL"
+                  [control]="couponForm.unlimitedPerCustomer"
+                />
+              </div>
+            </div>
+            <p class="coupons-editor-help">{{ textData.LIMITS_HELP }}</p>
+          </div>
+        </app-section-card>
+      </div>
+
+      <aside class="coupons-editor-aside">
+        <app-coupon-summary
+          [code]="summaryCode()"
+          [statusLabel]="previewStatusLabel()"
+          [statusTone]="previewStatusTone()"
+          [lines]="summaryLines()"
+        />
+      </aside>
+    </div>
+
+    <app-action-bar [message]="status().message" [icon]="status().icon" [tone]="status().tone">
+      <app-button
+        variant="outline"
+        [label]="textData.CANCEL_LABEL"
+        [fullWidth]="false"
+        [disabled]="isSaving()"
+        (click)="onCancel()"
+      />
+      <app-button
+        type="submit"
+        [label]="submitLabel()"
+        [icon]="icons.SAVE"
+        [iconLeading]="true"
+        [fullWidth]="false"
+        [loading]="isSaving()"
+        [disabled]="isSubmitDisabled()"
+      />
+    </app-action-bar>
+    }
+  </form>
+</app-page-layout>

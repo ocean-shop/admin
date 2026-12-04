@@ -86,6 +86,7 @@ export const SHOP_DEFAULT_FEATURE_FLAGS: ShopFeatureFlags = {
   usePhoneLogin: false,
   useAutomaticPayment: false,
   useOneClickPurchase: false,
+  useCoupons: false,
 };
 
 export const SHOP_FEATURE_OPTIONS: ShopFeatureOption[] = [
@@ -117,6 +118,14 @@ export const SHOP_FEATURE_OPTIONS: ShopFeatureOption[] = [
     title: 'Купівля в один клік',
     description:
       'Кнопка «Купити в один клік» на сторінці товару. Заявки потрапляють у «Швидкі замовлення».',
+  },
+  {
+    key: 'useCoupons',
+    code: 'use_coupons',
+    icon: 'confirmation_number',
+    title: 'Промокоди',
+    description:
+      'Поле для промокоду під час оформлення замовлення. Коди створюються в «Промокодах».',
   },
 ];
 

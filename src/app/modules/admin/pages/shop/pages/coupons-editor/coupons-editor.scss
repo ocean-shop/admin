@@ -1,0 +1,61 @@
+@reference "../../../../../../../styles.scss";
+
+.coupons-editor-form {
+  @apply flex flex-col gap-6;
+}
+
+.coupons-editor-layout {
+  @apply grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_theme(--spacing-aside)];
+}
+
+.coupons-editor-main {
+  @apply flex min-w-0 flex-col gap-6;
+}
+
+.coupons-editor-aside {
+  @apply flex min-w-0 flex-col gap-6 lg:sticky lg:top-[calc(theme(--spacing-header)+32px)];
+}
+
+.coupons-editor-body {
+  @apply flex flex-col gap-5;
+}
+
+.coupons-editor-grid {
+  @apply grid gap-5 sm:grid-cols-2;
+}
+
+.coupons-editor-field {
+  @apply flex min-w-0 flex-col gap-2;
+}
+
+.coupons-editor-half {
+  @apply sm:max-w-[calc(50%-10px)];
+}
+
+.coupons-editor-code-row {
+  @apply flex flex-col gap-3 sm:flex-row sm:items-start;
+}
+
+.coupons-editor-grow {
+  @apply flex-1;
+}
+
+.coupons-editor-generate {
+  @apply sm:mt-7;
+}
+
+.coupons-editor-toggle {
+  @apply border-t border-outline-variant pt-4;
+}
+
+.coupons-editor-help {
+  @apply m-0 text-caption text-on-surface-variant;
+}
+
+.coupons-editor-note {
+  @apply m-0 flex items-start gap-2 rounded-md bg-surface-container-low px-4 py-3 text-body text-on-surface-variant;
+}
+
+.coupons-editor-note-icon {
+  @apply shrink-0 text-[length:theme(--spacing-icon-xs)] text-primary;
+}

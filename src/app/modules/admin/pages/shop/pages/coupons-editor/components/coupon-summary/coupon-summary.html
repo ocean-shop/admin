@@ -1,0 +1,16 @@
+<app-section-card [title]="textData.SUMMARY_TITLE" [icon]="icons.SUMMARY">
+  <div class="coupon-summary-head">
+    <span class="coupon-summary-code">{{ code() || textData.SUMMARY_CODE_PLACEHOLDER }}</span>
+    <app-badge [label]="statusLabel()" [tone]="statusTone()" />
+  </div>
+  <ul class="coupon-summary-list">
+    @for (line of lines(); track line.icon) {
+    <li class="coupon-summary-line">
+      <span class="material-symbols-outlined coupon-summary-icon" aria-hidden="true"
+        >{{ line.icon }}</span
+      >
+      <span>{{ line.text }}</span>
+    </li>
+    }
+  </ul>
+</app-section-card>

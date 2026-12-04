@@ -55,6 +55,9 @@ export type OrderApiItem = {
   subtotalAmount?: number | string | null;
   discountAmount?: number | string | null;
   totalAmount?: number | string | null;
+  couponId?: string | null;
+  /** Snapshot of the applied promo code; kept even if the coupon is deleted. */
+  couponCode?: string | null;
   paymentMethod?: OrderPaymentMethod | string | null;
   paymentStatus?: OrderPaymentStatus | string | null;
   shippingMethod?: OrderShippingMethod | string | null;

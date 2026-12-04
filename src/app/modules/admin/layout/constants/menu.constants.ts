@@ -21,12 +21,15 @@ export const MENU_URL_HASH_SEPARATOR = '#';
 
 export const ADMIN_MENU_ITEMS: MenuItem[] = [
   { icon: 'storefront', label: 'Огляд магазину', route: '/admin/shop/:shopId' },
+  { icon: 'monitoring', label: 'Звіти', route: '/admin/shop/:shopId/reports' },
   { icon: 'account_tree', label: 'Категорії', route: '/admin/shop/:shopId/categories' },
   { icon: 'tune', label: 'Атрибути', route: '/admin/shop/:shopId/attributes' },
   { icon: 'sell', label: 'Теги', route: '/admin/shop/:shopId/tags' },
   { icon: 'inventory_2', label: 'Продукти', route: '/admin/shop/:shopId/products' },
   { icon: 'receipt_long', label: 'Замовлення', route: '/admin/shop/:shopId/orders' },
   { icon: 'bolt', label: 'Швидкі замовлення', route: '/admin/shop/:shopId/quick-orders' },
+  { icon: 'confirmation_number', label: 'Промокоди', route: '/admin/shop/:shopId/coupons' },
+  { icon: 'reviews', label: 'Відгуки', route: '/admin/shop/:shopId/reviews' },
   { icon: 'group', label: 'Користувачі', route: '/admin/shop/:shopId/users' },
   { icon: 'settings', label: 'Налаштування', route: '/admin/shop/:shopId/settings' },
 ];

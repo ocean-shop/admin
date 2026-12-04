@@ -42,6 +42,11 @@ export const routes: Routes = [
           import('./modules/admin/pages/shop/shop-detail').then((m) => m.ShopDetail),
       },
       {
+        path: 'shop/:shopId/reports',
+        loadComponent: () =>
+          import('./modules/admin/pages/shop/pages/reports/reports').then((m) => m.Reports),
+      },
+      {
         path: 'shop/:shopId/categories',
         loadComponent: () =>
           import('./modules/admin/pages/shop/pages/categories/categories').then(
@@ -78,6 +83,30 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'shop/:shopId/coupons',
+        loadComponent: () =>
+          import('./modules/admin/pages/shop/pages/coupons/coupons').then((m) => m.Coupons),
+      },
+      {
+        path: 'shop/:shopId/coupons/create',
+        loadComponent: () =>
+          import('./modules/admin/pages/shop/pages/coupons-editor/coupons-editor').then(
+            (m) => m.CouponsEditor,
+          ),
+      },
+      {
+        path: 'shop/:shopId/coupons/:couponId/update',
+        loadComponent: () =>
+          import('./modules/admin/pages/shop/pages/coupons-editor/coupons-editor').then(
+            (m) => m.CouponsEditor,
+          ),
+      },
+      {
+        path: 'shop/:shopId/reviews',
+        loadComponent: () =>
+          import('./modules/admin/pages/shop/pages/reviews/reviews').then((m) => m.Reviews),
+      },
+      {
         path: 'shop/:shopId/users',
         loadComponent: () =>
           import('./modules/admin/pages/shop/pages/users/users').then((m) => m.Users),
@@ -108,6 +137,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./modules/admin/pages/shop/pages/products-create/products-create').then(
             (m) => m.ProductsCreate,
+          ),
+      },
+      {
+        // After `products/create`, so `create` is not matched as a product id.
+        path: 'shop/:shopId/products/:productId',
+        loadComponent: () =>
+          import('./modules/admin/pages/shop/pages/products-detail/products-detail').then(
+            (m) => m.ProductsDetail,
           ),
       },
       {

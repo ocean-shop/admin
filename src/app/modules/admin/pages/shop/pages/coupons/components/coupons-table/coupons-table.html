@@ -1,0 +1,120 @@
+@if (loading()) {
+<div class="coupons-loading" role="status">
+  <span class="coupons-loading-bar" aria-hidden="true"></span>
+  <p class="coupons-state">{{ textData.TABLE_LOADING_TEXT }}</p>
+</div>
+} @else {
+<div class="coupons-scroll">
+  <table class="coupons-table" [attr.aria-label]="textData.TABLE_LABEL">
+    <thead>
+      <tr>
+        <th class="coupons-head-cell" scope="col">{{ textData.TABLE_CODE_HEADER }}</th>
+        <th class="coupons-head-cell" scope="col">{{ textData.TABLE_DISCOUNT_HEADER }}</th>
+        <th class="coupons-head-cell" scope="col">{{ textData.TABLE_CONDITIONS_HEADER }}</th>
+        <th class="coupons-head-cell" scope="col">{{ textData.TABLE_PERIOD_HEADER }}</th>
+        <th class="coupons-head-cell" scope="col">{{ textData.TABLE_USAGE_HEADER }}</th>
+        <th class="coupons-head-cell" scope="col">{{ textData.TABLE_STATUS_HEADER }}</th>
+        <th class="coupons-head-cell coupons-narrow" scope="col">
+          {{ textData.TABLE_ACTIVE_HEADER }}
+        </th>
+        <th class="coupons-head-cell coupons-narrow" scope="col">
+          <span class="sr-only">{{ textData.TABLE_ACTIONS_HEADER }}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (coupon of coupons(); track coupon.id) {
+      <tr class="coupons-row">
+        <td class="coupons-cell">
+          <span class="coupons-code-line">
+            <button
+              class="coupons-code"
+              type="button"
+              [attr.aria-label]="textData.EDIT_LABEL_PREFIX + ' ' + coupon.code"
+              (click)="editCoupon.emit(coupon.id)"
+            >
+              {{ coupon.code }}
+            </button>
+            <button
+              class="coupons-icon-btn"
+              type="button"
+              [attr.aria-label]="textData.COPY_LABEL_PREFIX + ' ' + coupon.code"
+              (click)="copyCode.emit(coupon.code)"
+            >
+              <span class="material-symbols-outlined coupons-icon-xs" aria-hidden="true"
+                >{{ icons.COPY }}</span
+              >
+            </button>
+          </span>
+        </td>
+        <td class="coupons-cell">
+          <span class="coupons-main">{{ coupon.discountLabel }}</span>
+          <span class="coupons-sub">{{ coupon.discountHint }}</span>
+        </td>
+        <td class="coupons-cell">
+          <span class="coupons-line">{{ coupon.minOrderLabel }}</span>
+          @if (coupon.excludeSaleItems) {
+          <span class="coupons-sub coupons-sub-icon">
+            <span class="material-symbols-outlined coupons-icon-xs" aria-hidden="true"
+              >{{ icons.EXCLUDE_SALE }}</span
+            >
+            {{ textData.EXCLUDE_SALE_LABEL }}
+          </span>
+          }
+        </td>
+        <td class="coupons-cell">
+          <span class="coupons-line">{{ coupon.periodLabel }}</span>
+          <span class="coupons-sub">{{ coupon.periodHint }}</span>
+        </td>
+        <td class="coupons-cell">
+          <span class="coupons-line coupons-usage">{{ coupon.usageLabel }}</span>
+          @if (coupon.usagePercent !== null) {
+          <span class="coupons-progress" aria-hidden="true">
+            <span
+              class="coupons-progress-bar"
+              [class.coupons-progress-bar-full]="coupon.isUsageExhausted"
+              [style.width.%]="coupon.usagePercent"
+            ></span>
+          </span>
+          }
+          <span class="coupons-sub">{{ coupon.perCustomerLabel }}</span>
+        </td>
+        <td class="coupons-cell">
+          <app-badge [label]="coupon.statusLabel" [tone]="coupon.statusTone" />
+        </td>
+        <td class="coupons-cell coupons-narrow">
+          <app-switch
+            [id]="switchIdPrefix + coupon.id"
+            [label]="textData.ACTIVE_SWITCH_LABEL_PREFIX + ' ' + coupon.code"
+            [labelHidden]="true"
+            [checked]="coupon.isActive"
+            [disabled]="pendingCouponId() === coupon.id"
+            (checkedChange)="onActiveChange(coupon, $event)"
+          />
+        </td>
+        <td class="coupons-cell coupons-narrow">
+          <span class="coupons-actions">
+            <button
+              class="coupons-icon-btn coupons-icon-btn-primary"
+              type="button"
+              [attr.aria-label]="textData.EDIT_LABEL_PREFIX + ' ' + coupon.code"
+              (click)="editCoupon.emit(coupon.id)"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">{{ icons.EDIT }}</span>
+            </button>
+            <button
+              class="coupons-icon-btn coupons-icon-btn-danger"
+              type="button"
+              [attr.aria-label]="textData.DELETE_LABEL_PREFIX + ' ' + coupon.code"
+              (click)="deleteCoupon.emit(coupon)"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">{{ icons.DELETE }}</span>
+            </button>
+          </span>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+}

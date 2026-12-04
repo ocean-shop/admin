@@ -2,4 +2,5 @@ export type ShopFeatureKey =
   | 'useUkrposhta'
   | 'usePhoneLogin'
   | 'useAutomaticPayment'
-  | 'useOneClickPurchase';
+  | 'useOneClickPurchase'
+  | 'useCoupons';

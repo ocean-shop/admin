@@ -53,6 +53,13 @@ export const SHOP_DETAIL_SECTIONS: ShopDetailSection[] = [
     linkLabel: 'Перейти до швидких замовлень',
   },
   {
+    segment: 'coupons',
+    icon: 'confirmation_number',
+    title: 'Промокоди',
+    description: 'Створюйте знижки за кодом, задавайте умови, термін дії та ліміти використань.',
+    linkLabel: 'Перейти до промокодів',
+  },
+  {
     segment: 'settings',
     icon: 'settings',
     title: 'Налаштування',

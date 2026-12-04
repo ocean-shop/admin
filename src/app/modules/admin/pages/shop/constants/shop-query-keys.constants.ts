@@ -2,6 +2,10 @@ import { ProductSortValue } from '../pages/products/models/product-sort-value.ty
 import { UserSortValue } from '../pages/users/models/user-sort-value.type';
 import { OrderSortValue } from '../pages/orders/models/order-sort-value.type';
 import { QuickOrderTab } from '../pages/quick-orders/models/quick-order-tab.type';
+import { CouponTab } from '../pages/coupons/models/coupon-tab.type';
+import { ReviewFilters } from '../pages/reviews/models/review-filters.model';
+import { ReportGroupBy } from '../pages/reports/models/report-group-by.type';
+import { ReportPeriod } from '../pages/reports/models/report-period.model';
 
 /** Placeholder key segment for disabled queries that are waiting for a route param. */
 export const SHOP_QUERY_MISSING_ID = 'missing-id';
@@ -49,6 +53,25 @@ export const SHOP_QUERY_KEYS = {
   /** Under `quickOrdersScope`, so a status change refreshes the tab counters too. */
   quickOrderCounts: (shopId: string, search: string) =>
     ['shop', shopId, 'quick-orders', 'counts', search] as const,
+  couponsScope: (shopId: string) => ['shop', shopId, 'coupons'] as const,
+  coupons: (shopId: string, page: number, limit: number, tab: CouponTab, search: string) =>
+    ['shop', shopId, 'coupons', 'list', page, limit, tab, search] as const,
+  /** Under `couponsScope`, so any coupon change refreshes the tab counters too. */
+  couponCounts: (shopId: string, search: string) =>
+    ['shop', shopId, 'coupons', 'counts', search] as const,
+  couponById: (couponId: string) => ['shop', 'coupons', couponId] as const,
+  reviewsScope: (shopId: string) => ['shop', shopId, 'reviews'] as const,
+  reviews: (shopId: string, page: number, limit: number, filters: ReviewFilters) =>
+    [
+      'shop',
+      shopId,
+      'reviews',
+      page,
+      limit,
+      filters.status,
+      filters.rating,
+      filters.sortOrder,
+    ] as const,
   users: (
     shopId: string,
     page: number,
@@ -60,6 +83,15 @@ export const SHOP_QUERY_KEYS = {
   userById: (userId: string) => ['shop', 'users', userId] as const,
   statistic: (shopId: string) => ['shop', shopId, 'statistic'] as const,
   settings: (shopId: string) => ['shop', shopId, 'settings'] as const,
+  reportsScope: (shopId: string) => ['shop', shopId, 'reports'] as const,
+  revenueReport: (shopId: string, period: ReportPeriod, groupBy: ReportGroupBy) =>
+    ['shop', shopId, 'reports', 'revenue', period.from, period.to, groupBy] as const,
+  productReport: (shopId: string, period: ReportPeriod, limit: number, deadStockDays: number) =>
+    ['shop', shopId, 'reports', 'products', period.from, period.to, limit, deadStockDays] as const,
+  customerReport: (shopId: string, period: ReportPeriod) =>
+    ['shop', shopId, 'reports', 'customers', period.from, period.to] as const,
+  quickOrderReport: (shopId: string, period: ReportPeriod) =>
+    ['shop', shopId, 'reports', 'quick-orders', period.from, period.to] as const,
   /** Key for a query that stays disabled until its id is known. */
   disabled: (scope: string) => ['shop', scope, SHOP_QUERY_MISSING_ID] as const,
 };

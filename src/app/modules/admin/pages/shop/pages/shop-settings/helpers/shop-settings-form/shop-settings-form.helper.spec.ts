@@ -36,6 +36,7 @@ describe('shop settings form helper', () => {
         useUkrposhta: true,
         usePhoneLogin: null,
         useOneClickPurchase: true,
+        useCoupons: true,
         colorScheme: { accent: '#ABCDEF', muted: 'oops', footer: null as unknown as string },
       });
 
@@ -44,6 +45,7 @@ describe('shop settings form helper', () => {
         usePhoneLogin: false,
         useAutomaticPayment: false,
         useOneClickPurchase: true,
+        useCoupons: true,
       });
       expect(data.colors.accent).toBe('#abcdef');
       expect(data.colors.muted).toBe(SHOP_DEFAULT_COLOR_SCHEME.muted);
