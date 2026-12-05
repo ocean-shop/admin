@@ -20,6 +20,7 @@ import { Table } from '@ui/table/table';
 import { SHOP_QUERY_KEYS } from '../../constants/shop-query-keys.constants';
 import { buildShopSectionPageBreadcrumbs } from '../../helpers/shop-breadcrumbs/shop-breadcrumbs.helper';
 import {
+  USER_OAUTH_TABLE_COLUMNS,
   USER_OTP_TABLE_COLUMNS,
   USER_SESSION_REVOKE_ICON,
   USER_SESSION_TABLE_COLUMNS,
@@ -28,6 +29,7 @@ import {
 } from '../users/constants/users.constants';
 import {
   buildUserInfoRows,
+  buildUserOauthRows,
   buildUserOtpRows,
   buildUserRoleRows,
   buildUserSessionLabel,
@@ -59,6 +61,7 @@ export class UsersDetail {
 
   protected readonly textData = USERS_TEXTS;
   protected readonly otpColumns = USER_OTP_TABLE_COLUMNS;
+  protected readonly oauthColumns = USER_OAUTH_TABLE_COLUMNS;
   protected readonly sessionColumns = USER_SESSION_TABLE_COLUMNS;
   protected readonly sessionRevokeIcon = USER_SESSION_REVOKE_ICON;
 
@@ -97,6 +100,7 @@ export class UsersDetail {
     return user ? buildUserInfoRows(user) : [];
   });
   protected readonly otpRows = computed(() => buildUserOtpRows(this.user()));
+  protected readonly oauthRows = computed(() => buildUserOauthRows(this.user()));
   protected readonly sessionRows = computed(() => buildUserSessionRows(this.user()));
   protected readonly roleRows = computed(() => buildUserRoleRows(this.user()));
   protected readonly isRevokeModalOpen = computed(() => this.selectedSession() !== null);

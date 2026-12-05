@@ -42,6 +42,10 @@ describe('UsersDetail', () => {
               deviceName: 'Desktop',
             },
           ],
+          oauthAccounts: [
+            { id: 'oauth-1', provider: 'google', createdAt: '2026-08-10T11:12:13.000Z' },
+            { id: 'oauth-2', provider: 'apple', createdAt: '2026-08-11T11:12:13.000Z' },
+          ],
           role: { name: 'customer', code: 'customer' },
         }),
       ),
@@ -86,6 +90,12 @@ describe('UsersDetail', () => {
     expect((component as any).userInfoRows().length).toBeGreaterThan(0);
     expect((component as any).otpRows()).toHaveLength(1);
     expect((component as any).sessionRows()).toHaveLength(1);
+    expect((component as any).oauthRows().map((row: { provider: string }) => row.provider)).toEqual(
+      ['Google', 'Apple'],
+    );
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      USERS_TEXTS.USER_OAUTH_TITLE,
+    );
     expect((component as any).roleRows().length).toBeGreaterThan(0);
   });
 

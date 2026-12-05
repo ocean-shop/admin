@@ -19,6 +19,14 @@ export type UserSessionApiItem = {
   [key: string]: unknown;
 };
 
+export type UserOauthAccountApiItem = {
+  id?: string | null;
+  provider?: string | null;
+  createdAt?: string | null;
+  created_at?: string | null;
+  [key: string]: unknown;
+};
+
 export type UserRoleApiItem = {
   id?: string | null;
   name?: string | null;
@@ -39,6 +47,7 @@ export type UserApiItem = {
   created_at?: string | null;
   otps?: UserOtpApiItem[] | null;
   sessions?: UserSessionApiItem[] | null;
+  oauthAccounts?: UserOauthAccountApiItem[] | null;
   role?: UserRoleApiItem | string | null;
   [key: string]: unknown;
 };

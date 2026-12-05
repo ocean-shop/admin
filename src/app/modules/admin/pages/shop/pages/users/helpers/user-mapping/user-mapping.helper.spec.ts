@@ -4,6 +4,7 @@ import { formatDate } from '@core/helpers/value-format/value-format.helper';
 import { USERS_TEXTS } from '../../constants/users.constants';
 import {
   buildUserInfoRows,
+  buildUserOauthRows,
   buildUserOtpRows,
   buildUserRoleRows,
   buildUserSessionLabel,
@@ -75,6 +76,34 @@ describe('user-mapping.helper', () => {
     );
     expect(buildUserOtpRows({ otps: null })).toEqual([]);
     expect(buildUserOtpRows(null)).toEqual([]);
+  });
+
+  describe('buildUserOauthRows', () => {
+    it('maps known providers to display names and reads both date styles', () => {
+      expect(
+        buildUserOauthRows({
+          oauthAccounts: [
+            { id: ' acc-1 ', provider: 'google', createdAt: '2026-08-10T11:12:13.000Z' },
+            { id: 'acc-2', provider: ' Apple ', created_at: '2026-09-01T08:00:00.000Z' },
+          ],
+        }),
+      ).toEqual([
+        { id: 'acc-1', provider: 'Google', createdAt: formatDate('2026-08-10T11:12:13.000Z') },
+        { id: 'acc-2', provider: 'Apple', createdAt: formatDate('2026-09-01T08:00:00.000Z') },
+      ]);
+    });
+
+    it('shows unknown providers as sent and placeholders for missing values', () => {
+      expect(buildUserOauthRows({ oauthAccounts: [{ provider: 'facebook' }, {}] })).toEqual([
+        { id: '', provider: 'facebook', createdAt: EMPTY_VALUE_PLACEHOLDER },
+        { id: '', provider: EMPTY_VALUE_PLACEHOLDER, createdAt: EMPTY_VALUE_PLACEHOLDER },
+      ]);
+    });
+
+    it('tolerates missing lists', () => {
+      expect(buildUserOauthRows({ oauthAccounts: null })).toEqual([]);
+      expect(buildUserOauthRows(null)).toEqual([]);
+    });
   });
 
   it('buildUserSessionRows reads both naming styles', () => {

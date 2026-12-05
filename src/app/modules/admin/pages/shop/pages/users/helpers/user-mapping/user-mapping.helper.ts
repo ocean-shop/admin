@@ -8,7 +8,11 @@ import {
 import { InfoListRow } from '@ui/info-list/models/info-list-row.model';
 import { TableRowData } from '@ui/table/models/table-column.model';
 import { SortOrder } from '../../../../models/sort-order.type';
-import { USER_ROLE_HIDDEN_FIELDS, USERS_TEXTS } from '../../constants/users.constants';
+import {
+  USER_OAUTH_PROVIDER_LABELS,
+  USER_ROLE_HIDDEN_FIELDS,
+  USERS_TEXTS,
+} from '../../constants/users.constants';
 import { UserSortValue } from '../../models/user-sort-value.type';
 import { User, UserApiItem } from '../../models/user.model';
 
@@ -50,6 +54,17 @@ export const buildUserSessionRows = (user: UserApiItem | null): TableRowData[] =
     ipAddress: formatText(session.ipAddress ?? session.ip_address),
     deviceName: formatText(session.deviceName ?? session.device_name),
     createdAt: formatDate(session.createdAt ?? session.created_at),
+  }));
+
+const resolveOauthProviderLabel = (provider: string | null | undefined): string =>
+  USER_OAUTH_PROVIDER_LABELS[provider?.trim().toLowerCase() ?? ''] ?? formatText(provider);
+
+/** Social login accounts (Google, Apple) linked to the user. */
+export const buildUserOauthRows = (user: UserApiItem | null): TableRowData[] =>
+  (Array.isArray(user?.oauthAccounts) ? user.oauthAccounts : []).map((account) => ({
+    id: account.id?.trim() ?? '',
+    provider: resolveOauthProviderLabel(account.provider),
+    createdAt: formatDate(account.createdAt ?? account.created_at),
   }));
 
 /** Human-readable session name for the confirmation modal: user agent and IP. */

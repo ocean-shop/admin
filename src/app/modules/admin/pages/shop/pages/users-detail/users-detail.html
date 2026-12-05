@@ -10,6 +10,17 @@
       <app-info-list [rows]="userInfoRows()" />
     </app-section-card>
 
+    <app-section-card [title]="textData.USER_OAUTH_TITLE">
+      <div class="users-detail-scroll-area">
+        <app-table
+          [flat]="true"
+          [columns]="oauthColumns"
+          [rows]="oauthRows()"
+          [emptyText]="textData.USER_OAUTH_EMPTY_STATE"
+        />
+      </div>
+    </app-section-card>
+
     <app-section-card [title]="textData.USER_OTPS_TITLE">
       <div class="users-detail-scroll-area">
         <app-table
