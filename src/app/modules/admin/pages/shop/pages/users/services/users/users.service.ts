@@ -1,7 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { UserApiItem, UserListQueryParams, UserListResponse } from '../../models/user.model';
+import {
+  UserApiItem,
+  UserListQueryParams,
+  UserListResponse,
+  UserSessionRevokePayload,
+  UserSessionRevokeResponse,
+} from '../../models/user.model';
 import { API_URL } from '@core/constants/api.constant';
 
 @Injectable({
@@ -28,5 +34,13 @@ export class UsersService {
     return this.http.get<UserApiItem>(`${API_URL}/user/users/${id}`, {
       withCredentials: true,
     });
+  }
+
+  /** Forced logout: revokes one session of the user. */
+  revokeUserSession(payload: UserSessionRevokePayload): Observable<UserSessionRevokeResponse> {
+    return this.http.delete<UserSessionRevokeResponse>(
+      `${API_URL}/user/users/${payload.userId}/sessions/${payload.sessionId}`,
+      { withCredentials: true },
+    );
   }
 }

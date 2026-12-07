@@ -10,6 +10,17 @@
       <app-info-list [rows]="userInfoRows()" />
     </app-section-card>
 
+    <app-section-card [title]="textData.USER_OAUTH_TITLE">
+      <div class="users-detail-scroll-area">
+        <app-table
+          [flat]="true"
+          [columns]="oauthColumns"
+          [rows]="oauthRows()"
+          [emptyText]="textData.USER_OAUTH_EMPTY_STATE"
+        />
+      </div>
+    </app-section-card>
+
     <app-section-card [title]="textData.USER_OTPS_TITLE">
       <div class="users-detail-scroll-area">
         <app-table
@@ -28,6 +39,10 @@
           [columns]="sessionColumns"
           [rows]="sessionRows()"
           [emptyText]="textData.USER_SESSIONS_EMPTY_STATE"
+          [updateEnabled]="true"
+          [updateIcon]="sessionRevokeIcon"
+          [updateLabel]="textData.SESSION_REVOKE_LABEL"
+          (updateRow)="onRevokeSession($event)"
         />
       </div>
     </app-section-card>
@@ -43,4 +58,16 @@
   } @else if (isLoading()) {
   <app-state-message [message]="textData.TABLE_LOADING_TEXT" />
   }
+
+  <app-confirm-modal
+    [isOpen]="isRevokeModalOpen()"
+    [title]="textData.SESSION_REVOKE_MODAL_TITLE"
+    [confirmLabel]="textData.SESSION_REVOKE_CONFIRM_LABEL"
+    [message]="textData.SESSION_REVOKE_MESSAGE"
+    [highlight]="selectedSessionLabel()"
+    [suffix]="textData.SESSION_REVOKE_MESSAGE_SUFFIX"
+    [loading]="isRevokeLoading()"
+    (closed)="onCloseRevokeModal()"
+    (confirmed)="onConfirmRevoke()"
+  />
 </app-page-layout>

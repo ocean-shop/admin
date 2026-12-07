@@ -7,12 +7,23 @@ export type UserOtpApiItem = {
 };
 
 export type UserSessionApiItem = {
+  id?: string | null;
+  createdAt?: string | null;
+  created_at?: string | null;
   userAgent?: string | null;
   user_agent?: string | null;
   ipAddress?: string | null;
   ip_address?: string | null;
   deviceName?: string | null;
   device_name?: string | null;
+  [key: string]: unknown;
+};
+
+export type UserOauthAccountApiItem = {
+  id?: string | null;
+  provider?: string | null;
+  createdAt?: string | null;
+  created_at?: string | null;
   [key: string]: unknown;
 };
 
@@ -36,6 +47,7 @@ export type UserApiItem = {
   created_at?: string | null;
   otps?: UserOtpApiItem[] | null;
   sessions?: UserSessionApiItem[] | null;
+  oauthAccounts?: UserOauthAccountApiItem[] | null;
   role?: UserRoleApiItem | string | null;
   [key: string]: unknown;
 };
@@ -63,4 +75,13 @@ export type User = {
   mobileNumber: string;
   isActive: string;
   createdAt: string;
+};
+
+export type UserSessionRevokePayload = {
+  userId: string;
+  sessionId: string;
+};
+
+export type UserSessionRevokeResponse = {
+  message?: string | null;
 };

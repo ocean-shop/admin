@@ -1,12 +1,16 @@
 import { EMPTY_VALUE_PLACEHOLDER } from '@core/constants/placeholder.constants';
 import { VALUE_FORMAT_TEXTS } from '@core/constants/value-format.constants';
+import { formatDate } from '@core/helpers/value-format/value-format.helper';
 import { USERS_TEXTS } from '../../constants/users.constants';
 import {
   buildUserInfoRows,
+  buildUserOauthRows,
   buildUserOtpRows,
   buildUserRoleRows,
+  buildUserSessionLabel,
   buildUserSessionRows,
   mapUser,
+  removeUserSession,
   resolveUserSortOrder,
 } from './user-mapping.helper';
 
@@ -74,19 +78,87 @@ describe('user-mapping.helper', () => {
     expect(buildUserOtpRows(null)).toEqual([]);
   });
 
+  describe('buildUserOauthRows', () => {
+    it('maps known providers to display names and reads both date styles', () => {
+      expect(
+        buildUserOauthRows({
+          oauthAccounts: [
+            { id: ' acc-1 ', provider: 'google', createdAt: '2026-08-10T11:12:13.000Z' },
+            { id: 'acc-2', provider: ' Facebook ', created_at: '2026-09-01T08:00:00.000Z' },
+          ],
+        }),
+      ).toEqual([
+        { id: 'acc-1', provider: 'Google', createdAt: formatDate('2026-08-10T11:12:13.000Z') },
+        { id: 'acc-2', provider: 'Facebook', createdAt: formatDate('2026-09-01T08:00:00.000Z') },
+      ]);
+    });
+
+    it('shows unknown providers as sent and placeholders for missing values', () => {
+      expect(buildUserOauthRows({ oauthAccounts: [{ provider: 'twitter' }, {}] })).toEqual([
+        { id: '', provider: 'twitter', createdAt: EMPTY_VALUE_PLACEHOLDER },
+        { id: '', provider: EMPTY_VALUE_PLACEHOLDER, createdAt: EMPTY_VALUE_PLACEHOLDER },
+      ]);
+    });
+
+    it('tolerates missing lists', () => {
+      expect(buildUserOauthRows({ oauthAccounts: null })).toEqual([]);
+      expect(buildUserOauthRows(null)).toEqual([]);
+    });
+  });
+
   it('buildUserSessionRows reads both naming styles', () => {
     expect(
       buildUserSessionRows({
         sessions: [
-          { userAgent: 'UA', ipAddress: '1.1.1.1', deviceName: 'Phone' },
+          {
+            id: ' s-1 ',
+            userAgent: 'UA',
+            ipAddress: '1.1.1.1',
+            deviceName: 'Phone',
+            createdAt: '2026-08-10T11:12:13.000Z',
+          },
           { user_agent: 'ua2', ip_address: '2.2.2.2', device_name: 'PC' },
         ],
       }),
     ).toEqual([
-      { userAgent: 'UA', ipAddress: '1.1.1.1', deviceName: 'Phone' },
-      { userAgent: 'ua2', ipAddress: '2.2.2.2', deviceName: 'PC' },
+      {
+        id: 's-1',
+        userAgent: 'UA',
+        ipAddress: '1.1.1.1',
+        deviceName: 'Phone',
+        createdAt: formatDate('2026-08-10T11:12:13.000Z'),
+      },
+      {
+        id: '',
+        userAgent: 'ua2',
+        ipAddress: '2.2.2.2',
+        deviceName: 'PC',
+        createdAt: EMPTY_VALUE_PLACEHOLDER,
+      },
     ]);
     expect(buildUserSessionRows(null)).toEqual([]);
+  });
+
+  it('buildUserSessionLabel joins user agent and IP', () => {
+    expect(buildUserSessionLabel({ userAgent: 'UA', ipAddress: '1.1.1.1' })).toBe('UA (1.1.1.1)');
+    expect(buildUserSessionLabel({})).toBe(
+      `${EMPTY_VALUE_PLACEHOLDER} (${EMPTY_VALUE_PLACEHOLDER})`,
+    );
+    expect(buildUserSessionLabel(null)).toBe('');
+  });
+
+  describe('removeUserSession', () => {
+    it('drops the session with the given id', () => {
+      expect(
+        removeUserSession({ id: 'u', sessions: [{ id: 's-1' }, { id: 's-2' }] }, 's-1'),
+      ).toEqual({ id: 'u', sessions: [{ id: 's-2' }] });
+    });
+
+    it('keeps the user as is without sessions', () => {
+      const user = { id: 'u', sessions: null };
+      expect(removeUserSession(user, 's-1')).toBe(user);
+      expect(removeUserSession(undefined, 's-1')).toBeUndefined();
+    });
   });
 
   describe('buildUserRoleRows', () => {

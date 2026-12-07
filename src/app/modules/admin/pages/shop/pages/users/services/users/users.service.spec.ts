@@ -67,4 +67,13 @@ describe('UsersService', () => {
     expect(req.request.withCredentials).toBe(true);
     req.flush({ id: 'user-1' });
   });
+
+  it('revokes a session of the user', () => {
+    service.revokeUserSession({ userId: 'user-1', sessionId: 'session-1' }).subscribe();
+
+    const req = httpMock.expectOne(`${API_URL}/user/users/user-1/sessions/session-1`);
+    expect(req.request.method).toBe('DELETE');
+    expect(req.request.withCredentials).toBe(true);
+    req.flush({ message: 'ok' });
+  });
 });
