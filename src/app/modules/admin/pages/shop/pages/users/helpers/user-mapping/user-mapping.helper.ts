@@ -59,7 +59,7 @@ export const buildUserSessionRows = (user: UserApiItem | null): TableRowData[] =
 const resolveOauthProviderLabel = (provider: string | null | undefined): string =>
   USER_OAUTH_PROVIDER_LABELS[provider?.trim().toLowerCase() ?? ''] ?? formatText(provider);
 
-/** Social login accounts (Google, Apple) linked to the user. */
+/** Social login accounts (Google, Facebook) linked to the user. */
 export const buildUserOauthRows = (user: UserApiItem | null): TableRowData[] =>
   (Array.isArray(user?.oauthAccounts) ? user.oauthAccounts : []).map((account) => ({
     id: account.id?.trim() ?? '',

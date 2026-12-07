@@ -94,7 +94,7 @@ export const USER_OTP_TABLE_COLUMNS: TableColumn[] = [
 /** Display names of social login providers; unknown providers are shown as sent. */
 export const USER_OAUTH_PROVIDER_LABELS: Record<string, string> = {
   [USER_OAUTH_PROVIDERS.GOOGLE]: 'Google',
-  [USER_OAUTH_PROVIDERS.APPLE]: 'Apple',
+  [USER_OAUTH_PROVIDERS.FACEBOOK]: 'Facebook',
 };
 
 export const USER_OAUTH_TABLE_COLUMNS: TableColumn[] = [

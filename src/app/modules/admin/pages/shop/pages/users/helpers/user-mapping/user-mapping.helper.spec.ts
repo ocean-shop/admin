@@ -84,18 +84,18 @@ describe('user-mapping.helper', () => {
         buildUserOauthRows({
           oauthAccounts: [
             { id: ' acc-1 ', provider: 'google', createdAt: '2026-08-10T11:12:13.000Z' },
-            { id: 'acc-2', provider: ' Apple ', created_at: '2026-09-01T08:00:00.000Z' },
+            { id: 'acc-2', provider: ' Facebook ', created_at: '2026-09-01T08:00:00.000Z' },
           ],
         }),
       ).toEqual([
         { id: 'acc-1', provider: 'Google', createdAt: formatDate('2026-08-10T11:12:13.000Z') },
-        { id: 'acc-2', provider: 'Apple', createdAt: formatDate('2026-09-01T08:00:00.000Z') },
+        { id: 'acc-2', provider: 'Facebook', createdAt: formatDate('2026-09-01T08:00:00.000Z') },
       ]);
     });
 
     it('shows unknown providers as sent and placeholders for missing values', () => {
-      expect(buildUserOauthRows({ oauthAccounts: [{ provider: 'facebook' }, {}] })).toEqual([
-        { id: '', provider: 'facebook', createdAt: EMPTY_VALUE_PLACEHOLDER },
+      expect(buildUserOauthRows({ oauthAccounts: [{ provider: 'twitter' }, {}] })).toEqual([
+        { id: '', provider: 'twitter', createdAt: EMPTY_VALUE_PLACEHOLDER },
         { id: '', provider: EMPTY_VALUE_PLACEHOLDER, createdAt: EMPTY_VALUE_PLACEHOLDER },
       ]);
     });
