@@ -3,4 +3,5 @@ export type ShopFeatureKey =
   | 'usePhoneLogin'
   | 'useAutomaticPayment'
   | 'useOneClickPurchase'
-  | 'useCoupons';
+  | 'useCoupons'
+  | 'useAiReviewModeration';
