@@ -119,6 +119,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'shop/:shopId/ai-logs',
+        loadComponent: () =>
+          import('./modules/admin/pages/shop/pages/ai-logs/ai-logs').then((m) => m.AiLogs),
+      },
+      {
         path: 'shop/:shopId/orders/:orderId',
         loadComponent: () =>
           import('./modules/admin/pages/shop/pages/orders-detail/orders-detail').then(
