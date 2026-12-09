@@ -4,4 +4,5 @@ export type ShopFeatureKey =
   | 'useAutomaticPayment'
   | 'useOneClickPurchase'
   | 'useCoupons'
-  | 'useAiReviewModeration';
+  | 'useAiReviewModeration'
+  | 'useAiSmartSearch';
