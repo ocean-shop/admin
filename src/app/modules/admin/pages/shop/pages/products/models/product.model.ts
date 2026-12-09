@@ -51,6 +51,7 @@ export type ProductApiItem = {
   available?: boolean | null;
   isPopular?: boolean | null;
   isMainBanner?: boolean | null;
+  useAiLanding?: boolean | null;
   price?: number | string | null;
   oldPrice?: number | string | null;
   slug?: string | null;

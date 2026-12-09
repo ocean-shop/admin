@@ -10,6 +10,7 @@ export type ProductFormFieldIds = {
   AVAILABLE: string;
   IS_POPULAR: string;
   IS_MAIN_BANNER: string;
+  USE_AI_LANDING: string;
   SLUG: string;
   META_TITLE: string;
   META_DESCRIPTION: string;

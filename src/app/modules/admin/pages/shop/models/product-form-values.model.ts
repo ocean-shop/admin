@@ -10,6 +10,7 @@ export type ProductFormValues = {
   available: boolean | null | undefined;
   isPopular: boolean | null | undefined;
   isMainBanner: boolean | null | undefined;
+  useAiLanding: boolean | null | undefined;
   price: string | null | undefined;
   oldPrice: string | null | undefined;
   slug: string | null | undefined;

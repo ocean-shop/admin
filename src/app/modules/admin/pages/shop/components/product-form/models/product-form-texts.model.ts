@@ -19,6 +19,7 @@ export type ProductFormTexts = {
   AVAILABLE_LABEL: string;
   IS_POPULAR_LABEL: string;
   IS_MAIN_BANNER_LABEL: string;
+  USE_AI_LANDING_LABEL: string;
   SEO_TITLE: string;
   SLUG_LABEL: string;
   SLUG_PLACEHOLDER: string;

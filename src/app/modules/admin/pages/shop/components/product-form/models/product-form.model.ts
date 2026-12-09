@@ -12,6 +12,7 @@ export type ProductFormModel = {
   available: boolean;
   isPopular: boolean;
   isMainBanner: boolean;
+  useAiLanding: boolean;
   slug: string;
   metaTitle: string;
   metaDescription: string;
