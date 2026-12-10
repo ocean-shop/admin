@@ -88,7 +88,6 @@ export const SHOP_DEFAULT_FEATURE_FLAGS: ShopFeatureFlags = {
   useOneClickPurchase: false,
   useCoupons: false,
   useAiReviewModeration: false,
-  useAiSmartSearch: false,
 };
 
 export const SHOP_FEATURE_OPTIONS: ShopFeatureOption[] = [
@@ -136,14 +135,6 @@ export const SHOP_FEATURE_OPTIONS: ShopFeatureOption[] = [
     title: 'AI-модерація відгуків',
     description:
       'Нові відгуки перевіряє AI: впевнено коректні публікуються автоматично, сумнівні чекають на модератора.',
-  },
-  {
-    key: 'useAiSmartSearch',
-    code: 'use_ai_smart_search',
-    icon: 'manage_search',
-    title: 'AI-розумний пошук',
-    description:
-      'Пошук у вітрині розуміє запити звичайною мовою та ранжує товари за змістом. Після увімкнення товари індексуються.',
   },
 ];
 

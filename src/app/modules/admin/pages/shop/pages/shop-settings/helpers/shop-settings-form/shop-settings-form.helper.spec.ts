@@ -38,7 +38,6 @@ describe('shop settings form helper', () => {
         useOneClickPurchase: true,
         useCoupons: true,
         useAiReviewModeration: true,
-        useAiSmartSearch: true,
         colorScheme: { accent: '#ABCDEF', muted: 'oops', footer: null as unknown as string },
       });
 
@@ -49,7 +48,6 @@ describe('shop settings form helper', () => {
         useOneClickPurchase: true,
         useCoupons: true,
         useAiReviewModeration: true,
-        useAiSmartSearch: true,
       });
       expect(data.colors.accent).toBe('#abcdef');
       expect(data.colors.muted).toBe(SHOP_DEFAULT_COLOR_SCHEME.muted);
