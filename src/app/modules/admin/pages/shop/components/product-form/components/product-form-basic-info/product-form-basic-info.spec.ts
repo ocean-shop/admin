@@ -69,6 +69,17 @@ describe('ProductFormBasicInfo', () => {
     expect(checkboxInput.type).toBe('checkbox');
   });
 
+  it('renders the use AI landing checkbox', () => {
+    const pageElement = fixture.nativeElement as HTMLElement;
+    const checkboxInput = pageElement.querySelector(
+      `#${PRODUCT_FORM_FIELD_IDS.USE_AI_LANDING}`,
+    ) as HTMLInputElement;
+
+    expect(pageElement.textContent).toContain(PRODUCT_FORM_TEXTS.USE_AI_LANDING_LABEL);
+    expect(checkboxInput).toBeTruthy();
+    expect(checkboxInput.type).toBe('checkbox');
+  });
+
   it('writes supported product types to the form', () => {
     (component as any).onProductTypeOptionChange(ProductType.Variable);
 

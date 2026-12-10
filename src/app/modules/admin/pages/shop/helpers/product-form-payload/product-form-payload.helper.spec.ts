@@ -15,6 +15,7 @@ describe('product-form-payload.helper', () => {
     available: true,
     isPopular: false,
     isMainBanner: false,
+    useAiLanding: false,
     price: '99.99',
     oldPrice: '129.99',
     slug: '',
@@ -42,6 +43,7 @@ describe('product-form-payload.helper', () => {
       status: ProductStatus.Active,
       available: true,
       isMainBanner: false,
+      useAiLanding: false,
       price: 99.99,
       oldPrice: 129.99,
       ...emptySeoPayload,
@@ -72,6 +74,7 @@ describe('product-form-payload.helper', () => {
       status: ProductStatus.Active,
       available: true,
       isMainBanner: false,
+      useAiLanding: false,
       ...emptySeoPayload,
     });
   });
@@ -90,6 +93,7 @@ describe('product-form-payload.helper', () => {
       status: ProductStatus.Active,
       available: true,
       isMainBanner: false,
+      useAiLanding: false,
       isPopular: true,
       price: 99.99,
       oldPrice: 129.99,
@@ -109,6 +113,16 @@ describe('product-form-payload.helper', () => {
       true,
     );
     expect(buildUpdateProductPayload(baseValues)).toHaveProperty('isMainBanner', false);
+  });
+
+  it('always includes useAiLanding in the payload', () => {
+    expect(buildUpdateProductPayload({ ...baseValues, useAiLanding: true })).toHaveProperty(
+      'useAiLanding',
+      true,
+    );
+    expect(
+      buildCreateProductPayload('shop-1', { ...baseValues, useAiLanding: null }),
+    ).toHaveProperty('useAiLanding', false);
   });
 
   it('omits an empty slug so the API generates or keeps it', () => {

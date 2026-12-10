@@ -1,0 +1,60 @@
+<app-page-layout>
+  <app-breadcrumbs [items]="breadcrumbItems()" />
+
+  <app-page-header [title]="textData.PAGE_TITLE" [description]="textData.PAGE_DESCRIPTION" />
+
+  @if (!isShopContextReady()) {
+  <app-state-message tone="warning" [message]="textData.SHOP_ID_REQUIRED_MESSAGE" />
+  }
+
+  <app-filter-bar (applied)="onApplyFilters()">
+    <app-filter-dropdown
+      filterFields
+      [label]="textData.FEATURE_FILTER_LABEL"
+      [icon]="icons.FEATURE"
+      [options]="featureOptions"
+      [value]="draftFilters().feature"
+      (optionSelected)="onFeatureSelected($event)"
+    />
+    <app-filter-dropdown
+      filterFields
+      [label]="textData.SORT_LABEL"
+      [icon]="icons.SORT"
+      [options]="sortOptions"
+      [value]="draftFilters().sortOrder"
+      (optionSelected)="onSortSelected($event)"
+    />
+    <app-filter-actions
+      filterControls
+      [applyLabel]="textData.FILTER_APPLY_LABEL"
+      [resetLabel]="textData.FILTER_RESET_LABEL"
+      [applyDisabled]="isFilterDisabled()"
+      [resetDisabled]="isFilterDisabled()"
+      (cleared)="onResetFilters()"
+    />
+  </app-filter-bar>
+
+  @if (hasError()) {
+  <app-state-message [message]="textData.LOAD_ERROR_MESSAGE" />
+  }
+
+  <app-table
+    [columns]="tableColumns"
+    [rows]="logs()"
+    [loading]="isLoading()"
+    [loadingText]="textData.TABLE_LOADING_TEXT"
+    [emptyText]="textData.EMPTY_STATE"
+  />
+
+  @if (totalItems() > pageSize) {
+  <app-pagination
+    class="ai-logs-pagination"
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize"
+    [totalItems]="totalItems()"
+    [totalPages]="totalPages()"
+    [label]="textData.PAGINATION_LABEL"
+    (pageChange)="onPageChange($event)"
+  />
+  }
+</app-page-layout>

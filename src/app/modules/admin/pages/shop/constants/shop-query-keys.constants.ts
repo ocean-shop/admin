@@ -6,6 +6,7 @@ import { CouponTab } from '../pages/coupons/models/coupon-tab.type';
 import { ReviewFilters } from '../pages/reviews/models/review-filters.model';
 import { ReportGroupBy } from '../pages/reports/models/report-group-by.type';
 import { ReportPeriod } from '../pages/reports/models/report-period.model';
+import { AiLogFilters } from '../pages/ai-logs/models/ai-log-filters.model';
 
 /** Placeholder key segment for disabled queries that are waiting for a route param. */
 export const SHOP_QUERY_MISSING_ID = 'missing-id';
@@ -92,6 +93,8 @@ export const SHOP_QUERY_KEYS = {
     ['shop', shopId, 'reports', 'customers', period.from, period.to] as const,
   quickOrderReport: (shopId: string, period: ReportPeriod) =>
     ['shop', shopId, 'reports', 'quick-orders', period.from, period.to] as const,
+  aiLogs: (shopId: string, page: number, limit: number, filters: AiLogFilters) =>
+    ['shop', shopId, 'ai-logs', page, limit, filters.feature, filters.sortOrder] as const,
   /** Key for a query that stays disabled until its id is known. */
   disabled: (scope: string) => ['shop', scope, SHOP_QUERY_MISSING_ID] as const,
 };

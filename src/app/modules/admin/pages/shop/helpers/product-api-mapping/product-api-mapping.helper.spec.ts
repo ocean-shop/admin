@@ -32,6 +32,7 @@ describe('product-api-mapping.helper', () => {
       available: false,
       isPopular: false,
       isMainBanner: false,
+      useAiLanding: false,
       slug: '',
       metaTitle: '',
       metaDescription: '',
@@ -64,9 +65,16 @@ describe('product-api-mapping.helper', () => {
       name: 'Coastal Shirt',
       isPopular: true,
       isMainBanner: false,
+      useAiLanding: false,
     });
 
     expect(formModel.isPopular).toBe(true);
+  });
+
+  it('maps useAiLanding from the product API item', () => {
+    expect(mapProductToFormModel({ name: 'Coastal Shirt', useAiLanding: true }).useAiLanding).toBe(
+      true,
+    );
   });
   it('falls back to simple / draft for unknown type and status', () => {
     const formModel = mapProductToFormModel({ type: 'unknown', status: null });

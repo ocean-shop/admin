@@ -9,6 +9,8 @@ export type UpdateProductPayload = {
   available?: boolean;
   isPopular?: boolean;
   isMainBanner?: boolean;
+  /** Switching it on starts an AI landing generation on the API. */
+  useAiLanding?: boolean;
   sku?: string;
   price?: number;
   oldPrice?: number;

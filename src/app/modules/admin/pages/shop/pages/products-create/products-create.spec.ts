@@ -92,6 +92,7 @@ describe('ProductsCreate', () => {
       available: true,
       isPopular: true,
       isMainBanner: false,
+      useAiLanding: false,
       price: 99.99,
       metaTitle: null,
       metaDescription: null,

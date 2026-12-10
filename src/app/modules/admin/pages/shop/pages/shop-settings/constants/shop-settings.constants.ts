@@ -87,6 +87,7 @@ export const SHOP_DEFAULT_FEATURE_FLAGS: ShopFeatureFlags = {
   useAutomaticPayment: false,
   useOneClickPurchase: false,
   useCoupons: false,
+  useAiReviewModeration: false,
 };
 
 export const SHOP_FEATURE_OPTIONS: ShopFeatureOption[] = [
@@ -126,6 +127,14 @@ export const SHOP_FEATURE_OPTIONS: ShopFeatureOption[] = [
     title: 'Промокоди',
     description:
       'Поле для промокоду під час оформлення замовлення. Коди створюються в «Промокодах».',
+  },
+  {
+    key: 'useAiReviewModeration',
+    code: 'use_ai_review_moderation',
+    icon: 'auto_awesome',
+    title: 'AI-модерація відгуків',
+    description:
+      'Нові відгуки перевіряє AI: впевнено коректні публікуються автоматично, сумнівні чекають на модератора.',
   },
 ];
 

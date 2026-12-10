@@ -51,6 +51,7 @@ const buildBaseProductPayload = (
     available: formValues.available ?? true,
     ...(formValues.isPopular ? { isPopular: true } : {}),
     isMainBanner: formValues.isMainBanner ?? false,
+    useAiLanding: formValues.useAiLanding ?? false,
     ...(price !== null ? { price } : {}),
     ...(oldPrice !== null ? { oldPrice } : {}),
     ...(slug ? { slug } : {}),
