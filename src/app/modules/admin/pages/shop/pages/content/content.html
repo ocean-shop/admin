@@ -1,0 +1,33 @@
+<app-page-layout>
+  <app-breadcrumbs [items]="breadcrumbItems()" />
+
+  <app-page-header [title]="textData.PAGE_TITLE" [description]="textData.PAGE_DESCRIPTION" />
+
+  @if (!isShopContextReady()) {
+  <app-state-message tone="warning" [message]="textData.SHOP_ID_REQUIRED_MESSAGE" />
+  } @if (hasError()) {
+  <app-state-message [message]="textData.LOAD_ERROR_MESSAGE" />
+  } @if (isLoading()) {
+  <app-state-message [message]="textData.LOADING_MESSAGE" />
+  } @if (isReady()) {
+  <app-section-card [title]="textData.PAGES_TITLE" [icon]="icons.PAGES">
+    <ul class="content-pages">
+      @for (page of pages(); track page.key) {
+      <li>
+        <a class="content-page" [routerLink]="page.editLink">
+          <span class="content-page-info">
+            <span class="content-page-title">{{ page.label }}</span>
+            <span class="content-page-meta">{{ page.meta }}</span>
+          </span>
+          <app-badge [label]="page.badge.label" [tone]="page.badge.tone" />
+          <span class="content-page-action">
+            {{ textData.EDIT_LABEL }}
+            <span class="material-symbols-outlined" aria-hidden="true">{{ icons.EDIT }}</span>
+          </span>
+        </a>
+      </li>
+      }
+    </ul>
+  </app-section-card>
+  }
+</app-page-layout>

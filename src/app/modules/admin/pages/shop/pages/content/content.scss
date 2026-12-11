@@ -1,0 +1,25 @@
+@reference "../../../../../../../styles.scss";
+
+.content-pages {
+  @apply m-0 flex list-none flex-col divide-y divide-outline-variant p-0;
+}
+
+.content-page {
+  @apply -mx-3 flex flex-wrap items-center gap-4 rounded-md px-3 py-4 no-underline transition-ui hover:bg-primary/5 sm:flex-nowrap;
+}
+
+.content-page-info {
+  @apply flex min-w-0 flex-1 flex-col gap-0.5;
+}
+
+.content-page-title {
+  @apply text-title-sm text-on-surface;
+}
+
+.content-page-meta {
+  @apply text-body-sm text-on-surface-variant;
+}
+
+.content-page-action {
+  @apply inline-flex items-center gap-1 text-label text-primary;
+}

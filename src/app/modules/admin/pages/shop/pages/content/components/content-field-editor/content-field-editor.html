@@ -1,0 +1,129 @@
+@switch (editorKind()) { @case ('input') {
+<div class="content-field">
+  <app-input [id]="fieldId()" [label]="label()" [type]="inputType()" [control]="control()" />
+  @if (hint()) {
+  <p class="content-field-hint">{{ hint() }}</p>
+  }
+</div>
+} @case ('textarea') {
+<div class="content-field">
+  <app-textarea [id]="fieldId()" [label]="label()" [rows]="textareaRows()" [control]="control()" />
+  @if (hint()) {
+  <p class="content-field-hint">{{ hint() }}</p>
+  }
+</div>
+} @case ('switch') {
+<div class="content-field">
+  <app-switch [id]="fieldId()" [label]="label()" [description]="hint()" [control]="control()" />
+</div>
+} @case ('select') {
+<div class="content-field">
+  <span class="content-field-label">{{ label() }}</span>
+  <app-dropdown triggerMode="click" [options]="selectOptions()" [formField]="selectControl()" />
+  @if (hint()) {
+  <p class="content-field-hint">{{ hint() }}</p>
+  } @if (ownError()) {
+  <p class="content-field-error" role="alert">{{ ownError() }}</p>
+  }
+</div>
+} @case ('icon') {
+<div class="content-field">
+  <app-content-icon-picker
+    [name]="fieldId()"
+    [label]="label()"
+    [options]="iconOptions()"
+    [control]="selectControl()"
+  />
+  @if (hint()) {
+  <p class="content-field-hint">{{ hint() }}</p>
+  } @if (ownError()) {
+  <p class="content-field-error" role="alert">{{ ownError() }}</p>
+  }
+</div>
+} @case ('group') {
+<div class="content-group" role="group" [attr.aria-label]="label()">
+  <span class="content-group-title">{{ label() }}</span>
+  @if (hint()) {
+  <p class="content-field-hint">{{ hint() }}</p>
+  }
+  <div class="content-group-fields">
+    @for (view of groupFields(); track view.field.key) {
+    <app-content-field-editor
+      [field]="view.field"
+      [control]="view.control"
+      [idPrefix]="fieldId()"
+    />
+    }
+  </div>
+</div>
+} @case ('list') {
+<div class="content-list" role="group" [attr.aria-label]="label()">
+  <div class="content-list-head">
+    <span class="content-group-title">{{ label() }}</span>
+    <span class="content-list-limit">{{ limitLabel() }}</span>
+  </div>
+  @if (hint()) {
+  <p class="content-field-hint">{{ hint() }}</p>
+  } @if (ownError()) {
+  <p class="content-field-error" role="alert">{{ ownError() }}</p>
+  } @for (item of listItems(); track item.index) {
+  <div class="content-list-item" role="group" [attr.aria-label]="item.title">
+    <div class="content-list-item-head">
+      <span class="content-list-item-title">{{ item.title }}</span>
+      <div class="content-list-item-actions">
+        <app-button
+          variant="ghost"
+          size="sm"
+          [label]="textData.MOVE_UP_LABEL"
+          [icon]="icons.MOVE_UP"
+          [iconLeading]="true"
+          [fullWidth]="false"
+          [disabled]="item.isFirst"
+          (click)="moveItem(item.index, -1)"
+        />
+        <app-button
+          variant="ghost"
+          size="sm"
+          [label]="textData.MOVE_DOWN_LABEL"
+          [icon]="icons.MOVE_DOWN"
+          [iconLeading]="true"
+          [fullWidth]="false"
+          [disabled]="item.isLast"
+          (click)="moveItem(item.index, 1)"
+        />
+        <app-button
+          variant="ghost"
+          size="sm"
+          [label]="textData.REMOVE_ITEM_LABEL"
+          [icon]="icons.DELETE"
+          [iconLeading]="true"
+          [fullWidth]="false"
+          (click)="removeItem(item.index)"
+        />
+      </div>
+    </div>
+    <div class="content-group-fields">
+      @for (view of item.fields; track view.field.key) {
+      <app-content-field-editor
+        [field]="view.field"
+        [control]="view.control"
+        [idPrefix]="item.idPrefix"
+      />
+      }
+    </div>
+  </div>
+  } @empty {
+  <p class="content-list-empty">{{ textData.EMPTY_LIST }}</p>
+  }
+  <app-button
+    variant="outline"
+    size="sm"
+    [label]="addItemLabel()"
+    [icon]="icons.ADD"
+    [iconLeading]="true"
+    [fullWidth]="false"
+    [disabled]="!canAddItem()"
+    (click)="addItem()"
+  />
+</div>
+} }

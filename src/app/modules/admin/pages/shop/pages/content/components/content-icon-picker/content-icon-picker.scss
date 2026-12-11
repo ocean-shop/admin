@@ -1,0 +1,49 @@
+@reference "../../../../../../../../../styles.scss";
+
+:host {
+  @apply block;
+}
+
+.content-icon-picker {
+  @apply m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0;
+}
+
+.content-icon-picker-legend {
+  @apply mb-1.5 p-0 text-label text-on-surface;
+}
+
+.content-icon-picker-selected-label {
+  @apply text-on-surface-variant;
+}
+
+/* Compact icon-only tiles: the name shows as a tooltip and above the grid once picked. */
+.content-icon-picker-options {
+  @apply grid gap-1.5;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  max-width: 40rem;
+}
+
+.content-icon-picker-option {
+  @apply relative flex h-11 cursor-pointer items-center justify-center rounded-md border border-outline-variant text-on-surface-variant;
+
+  &:hover {
+    @apply bg-surface-container-low;
+  }
+
+  &:has(.content-icon-picker-input:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+}
+
+.content-icon-picker-option-selected {
+  @apply border-primary bg-primary-container text-on-primary-container;
+}
+
+.content-icon-picker-input,
+.content-icon-picker-label {
+  @apply sr-only;
+}
+
+.content-icon-picker-glyph {
+  @apply text-xl;
+}

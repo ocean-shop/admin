@@ -1,0 +1,98 @@
+<app-page-layout>
+  <app-breadcrumbs [items]="breadcrumbItems()" />
+
+  <app-page-header [title]="pageTitle()">
+    @if (isReady()) {
+    <app-badge pageHeaderTitleAddon [label]="statusBadge().label" [tone]="statusBadge().tone" />
+    } @if (isReady()) {
+    <app-button
+      variant="danger"
+      size="sm"
+      [label]="textData.DISCARD_DRAFT_LABEL"
+      [icon]="icons.DELETE"
+      [iconLeading]="true"
+      [fullWidth]="false"
+      [disabled]="!canDiscardDraft()"
+      (click)="openDiscardModal()"
+    />
+    }
+  </app-page-header>
+
+  @if (hasError()) {
+  <app-state-message [message]="texts.LOAD_ERROR_MESSAGE" />
+  } @else if (isPageMissing()) {
+  <app-state-message tone="warning" [message]="textData.PAGE_NOT_FOUND_MESSAGE" />
+  } @else if (isLoading()) {
+  <app-state-message [message]="texts.LOADING_MESSAGE" />
+  } @if (isReady()) {
+  <app-section-card
+    [title]="textData.FIELDS_TITLE"
+    [icon]="icons.FIELDS"
+    [description]="textData.FIELDS_DESCRIPTION"
+  >
+    <app-button
+      sectionCardActions
+      variant="ghost"
+      size="sm"
+      [label]="textData.RESET_TO_DEFAULTS_LABEL"
+      [icon]="icons.RESET"
+      [iconLeading]="true"
+      [fullWidth]="false"
+      [disabled]="isShowingDefaults() || isBusy()"
+      (click)="onResetToDefaults()"
+    />
+    @if (storefrontPaths()) {
+    <p class="content-editor-paths">
+      <span class="material-symbols-outlined" aria-hidden="true">{{ icons.STOREFRONT }}</span>
+      {{ textData.STOREFRONT_PATHS_LABEL }} {{ storefrontPaths() }}
+    </p>
+    }
+    <div class="content-editor-fields">
+      @for (view of fieldViews(); track view.field.key) {
+      <app-content-field-editor [field]="view.field" [control]="view.control" />
+      }
+    </div>
+  </app-section-card>
+
+  <app-action-bar [message]="status().message" [icon]="status().icon" [tone]="status().tone">
+    <app-button
+      variant="outline"
+      [label]="textData.DISCARD_LABEL"
+      [fullWidth]="false"
+      [disabled]="!isDirty() || isBusy()"
+      (click)="onDiscardChanges()"
+    />
+    <app-button
+      variant="outline"
+      [label]="textData.SAVE_LABEL"
+      [icon]="icons.SAVE"
+      [iconLeading]="true"
+      [fullWidth]="false"
+      [loading]="saveMutation.isPending()"
+      [disabled]="!canSave()"
+      (click)="onSave()"
+    />
+    <app-button
+      [label]="publishLabel()"
+      [icon]="icons.PUBLISH"
+      [iconLeading]="true"
+      [fullWidth]="false"
+      [loading]="publishMutation.isPending()"
+      [disabled]="!canPublish()"
+      (click)="onPublish()"
+    />
+  </app-action-bar>
+
+  <app-confirm-modal
+    [isOpen]="isDiscardModalOpen()"
+    [title]="textData.DISCARD_DRAFT_TITLE"
+    [confirmLabel]="textData.DISCARD_DRAFT_LABEL"
+    [message]="textData.DISCARD_DRAFT_MESSAGE"
+    [highlight]="pageTitle()"
+    [suffix]="textData.DISCARD_DRAFT_SUFFIX"
+    [loading]="discardMutation.isPending()"
+    (closed)="closeDiscardModal()"
+    (confirmed)="onDiscardDraft()"
+  />
+  }
+</app-page-layout>

@@ -119,6 +119,18 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'shop/:shopId/content',
+        loadComponent: () =>
+          import('./modules/admin/pages/shop/pages/content/content').then((m) => m.Content),
+      },
+      {
+        path: 'shop/:shopId/content/:pageKey',
+        loadComponent: () =>
+          import('./modules/admin/pages/shop/pages/content/pages/content-editor/content-editor').then(
+            (m) => m.ContentEditor,
+          ),
+      },
+      {
         path: 'shop/:shopId/ai-logs',
         loadComponent: () =>
           import('./modules/admin/pages/shop/pages/ai-logs/ai-logs').then((m) => m.AiLogs),

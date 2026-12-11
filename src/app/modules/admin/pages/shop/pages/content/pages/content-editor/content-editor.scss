@@ -1,0 +1,9 @@
+@reference "../../../../../../../../../styles.scss";
+
+.content-editor-paths {
+  @apply m-0 inline-flex items-center gap-2 text-body-sm text-on-surface-variant;
+}
+
+.content-editor-fields {
+  @apply flex flex-col gap-5;
+}
