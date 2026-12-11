@@ -1,0 +1,62 @@
+@reference "../../../../../../../../../styles.scss";
+
+:host {
+  @apply block;
+}
+
+.content-field {
+  @apply flex flex-col gap-1.5;
+}
+
+.content-field-label {
+  @apply text-label text-on-surface;
+}
+
+.content-field-hint {
+  @apply m-0 text-caption text-on-surface-variant;
+}
+
+.content-field-error {
+  @apply m-0 text-caption text-error;
+}
+
+.content-group,
+.content-list {
+  @apply flex flex-col gap-3 rounded-md border border-outline-variant p-4;
+}
+
+.content-group-title {
+  @apply text-title-sm text-on-surface;
+}
+
+.content-group-fields {
+  @apply flex flex-col gap-4;
+}
+
+.content-list-head {
+  @apply flex flex-wrap items-center justify-between gap-2;
+}
+
+.content-list-limit {
+  @apply text-caption text-on-surface-variant;
+}
+
+.content-list-item {
+  @apply flex flex-col gap-4 rounded-md bg-surface-container-low p-4;
+}
+
+.content-list-item-head {
+  @apply flex flex-wrap items-center justify-between gap-2;
+}
+
+.content-list-item-title {
+  @apply text-label text-on-surface-variant uppercase;
+}
+
+.content-list-item-actions {
+  @apply flex flex-wrap gap-1;
+}
+
+.content-list-empty {
+  @apply m-0 text-body-sm text-on-surface-variant;
+}

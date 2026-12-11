@@ -84,6 +84,11 @@ export const SHOP_QUERY_KEYS = {
   userById: (userId: string) => ['shop', 'users', userId] as const,
   statistic: (shopId: string) => ['shop', shopId, 'statistic'] as const,
   settings: (shopId: string) => ['shop', shopId, 'settings'] as const,
+  /** Page field schemas: shared by every shop, change only with an API deploy. */
+  contentSchemas: () => ['shop', 'content', 'schemas'] as const,
+  contentPages: (shopId: string) => ['shop', shopId, 'content'] as const,
+  /** Under `contentPages`, so saving a page refreshes the list statuses too. */
+  contentPage: (shopId: string, pageKey: string) => ['shop', shopId, 'content', pageKey] as const,
   reportsScope: (shopId: string) => ['shop', shopId, 'reports'] as const,
   revenueReport: (shopId: string, period: ReportPeriod, groupBy: ReportGroupBy) =>
     ['shop', shopId, 'reports', 'revenue', period.from, period.to, groupBy] as const,

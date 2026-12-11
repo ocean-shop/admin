@@ -1,0 +1,34 @@
+<fieldset class="content-icon-picker">
+  @if (label()) {
+  <legend class="content-icon-picker-legend">
+    {{ label() }} @if (selectedLabel()) {
+    <span class="content-icon-picker-selected-label">— {{ selectedLabel() }}</span>
+    }
+  </legend>
+  }
+
+  <div class="content-icon-picker-options">
+    @for (option of options(); track option.value) {
+    <label
+      class="content-icon-picker-option"
+      [class.content-icon-picker-option-selected]="selectedValue() === option.value"
+      [attr.for]="optionId(option.value)"
+      [title]="option.label"
+    >
+      <input
+        class="content-icon-picker-input"
+        type="radio"
+        [id]="optionId(option.value)"
+        [name]="name()"
+        [value]="option.value"
+        [checked]="selectedValue() === option.value"
+        (change)="select(option.value)"
+      />
+      <span class="material-symbols-outlined content-icon-picker-glyph" aria-hidden="true"
+        >{{ option.value }}</span
+      >
+      <span class="content-icon-picker-label">{{ option.label }}</span>
+    </label>
+    }
+  </div>
+</fieldset>

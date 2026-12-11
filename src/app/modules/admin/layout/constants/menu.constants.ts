@@ -31,6 +31,7 @@ export const ADMIN_MENU_ITEMS: MenuItem[] = [
   { icon: 'confirmation_number', label: 'Промокоди', route: '/admin/shop/:shopId/coupons' },
   { icon: 'reviews', label: 'Відгуки', route: '/admin/shop/:shopId/reviews' },
   { icon: 'group', label: 'Користувачі', route: '/admin/shop/:shopId/users' },
+  { icon: 'article', label: 'Контент', route: '/admin/shop/:shopId/content' },
   { icon: 'smart_toy', label: 'AI-логи', route: '/admin/shop/:shopId/ai-logs' },
   { icon: 'settings', label: 'Налаштування', route: '/admin/shop/:shopId/settings' },
 ];
