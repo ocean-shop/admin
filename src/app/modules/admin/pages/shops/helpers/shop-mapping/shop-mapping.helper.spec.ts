@@ -26,9 +26,27 @@ describe('shop-mapping.helper', () => {
       name: 'Ocean',
       description: '',
       url: '',
+      logo: '',
       createdAt: '2026-01-01T10:00:00Z',
     });
     expect(mapShop({}).id).toBeTruthy();
+  });
+
+  it('maps the logo trimmed and falls back to an empty string', () => {
+    expect(mapShop({ id: '1', logo: ' https://cdn.test/logo.png ' }).logo).toBe(
+      'https://cdn.test/logo.png',
+    );
+    expect(mapShop({ id: '1', logo: null }).logo).toBe('');
+    expect(mapShop({ id: '1' }).logo).toBe('');
+  });
+
+  it('maps the logo of a shop to the card image', () => {
+    const shop = { id: '1', name: 'A', description: 'B', url: 'C', createdAt: '' };
+
+    expect(mapShopToCard({ ...shop, logo: 'https://cdn.test/logo.png' }).imageUrl).toBe(
+      'https://cdn.test/logo.png',
+    );
+    expect(mapShopToCard({ ...shop, logo: '' }).imageUrl).toBeUndefined();
   });
 
   it('maps the list response with normalized pagination', () => {
@@ -54,7 +72,7 @@ describe('shop-mapping.helper', () => {
 
   it('maps a shop to an entity card linking to the shop page', () => {
     expect(
-      mapShopToCard({ id: '1', name: 'A', description: 'B', url: 'C', createdAt: '' }),
+      mapShopToCard({ id: '1', name: 'A', description: 'B', url: 'C', logo: '', createdAt: '' }),
     ).toEqual({
       id: '1',
       title: 'A',
@@ -62,6 +80,7 @@ describe('shop-mapping.helper', () => {
       detail: 'C',
       badge: '',
       titleLink: `${APP_ROUTES.ADMIN_SHOP}/1`,
+      imageUrl: undefined,
     });
   });
 

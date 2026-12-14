@@ -16,6 +16,7 @@ export const mapShop = (shop: ShopApiItem): Shop => ({
   name: shop.name?.trim() ?? '',
   description: shop.description?.trim() ?? '',
   url: shop.url?.trim() ?? '',
+  logo: shop.logo?.trim() ?? '',
   createdAt: shop.createdAt?.trim() || shop.created?.trim() || '',
 });
 
@@ -45,6 +46,7 @@ export const mapShopToCard = (shop: Shop): EntityCardData => ({
   detail: shop.url,
   badge: formatShopCreatedBadge(shop.createdAt),
   titleLink: `${APP_ROUTES.ADMIN_SHOP}/${shop.id}`,
+  imageUrl: shop.logo || undefined,
 });
 
 /** Unique shops sorted by name; nameless shops get a fallback label with their id. */

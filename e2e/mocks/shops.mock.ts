@@ -6,6 +6,40 @@ export const E2E_SHOPS = [
   { id: 'shop-coral', name: 'Coral Market', description: 'Другий магазин', url: 'coral.test' },
 ] as const;
 
+/** 1x1 PNG. */
+export const E2E_LOGO_PNG_BASE64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+export const E2E_LOGO_DATA_URL = `data:image/png;base64,${E2E_LOGO_PNG_BASE64}`;
+
+/** Shops as returned by GET /catalog/shops: the first has a logo, the second has none. */
+export const E2E_MANAGED_SHOPS = [
+  {
+    id: 'shop-ocean',
+    name: 'Ocean Breeze',
+    description: 'Основний магазин',
+    url: 'https://ocean.test',
+    logo: E2E_LOGO_DATA_URL,
+    createdAt: '2026-01-01T10:00:00Z',
+  },
+  {
+    id: 'shop-coral',
+    name: 'Coral Market',
+    description: 'Другий магазин',
+    url: 'https://coral.test',
+    logo: null,
+    createdAt: '2026-02-01T10:00:00Z',
+  },
+] as const;
+
+/** GET /catalog/shops with a single page of items. */
+export const mockShopsList = (
+  api: ApiMock,
+  items: readonly object[] = E2E_MANAGED_SHOPS,
+): ApiMock =>
+  api.get('/catalog/shops', {
+    body: { items, total: items.length, page: 1, limit: 10, totalPages: 1 },
+  });
+
 const monthly = (counts: number[]): object[] =>
   counts.map((count, index) => ({
     year: 2026,

@@ -40,6 +40,25 @@ describe('EntityCard', () => {
     expect(cardElement().textContent).toContain('active');
   });
 
+  it('renders the icon and no image without an image url', () => {
+    expect(cardElement().querySelector('.entity-icon')).not.toBeNull();
+    expect(cardElement().querySelector('img.entity-logo')).toBeNull();
+  });
+
+  it('renders the image instead of the icon when an image url is provided', async () => {
+    fixture.componentRef.setInput('entity', {
+      ...ENTITY,
+      imageUrl: 'https://cdn.test/logo.png',
+    });
+    await fixture.whenStable();
+
+    const image = cardElement().querySelector('img.entity-logo') as HTMLImageElement;
+    expect(image).not.toBeNull();
+    expect(image.getAttribute('src')).toBe('https://cdn.test/logo.png');
+    expect(image.getAttribute('alt')).toBe('Ocean Shop');
+    expect(cardElement().querySelector('.entity-icon')).toBeNull();
+  });
+
   it('renders the title as plain text without a title link', () => {
     expect(cardElement().querySelector('.entity-title-link')).toBeNull();
   });

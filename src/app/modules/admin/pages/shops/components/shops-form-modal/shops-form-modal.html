@@ -28,5 +28,32 @@
       [placeholder]="texts.URL_PLACEHOLDER"
       [control]="shopForm.url"
     />
+
+    <div class="shops-logo-field">
+      <label class="shops-logo-label" [for]="logoFieldId">{{ texts.LOGO_LABEL }}</label>
+      <input
+        class="shops-logo-input"
+        type="file"
+        [id]="logoFieldId"
+        [accept]="logoAccept"
+        (change)="onLogoSelected($event)"
+      />
+      <p class="shops-logo-hint">{{ texts.LOGO_HINT }}</p>
+      @if (logoPreview(); as preview) {
+      <div class="shops-logo-preview-row">
+        <img class="shops-logo-preview" [src]="preview" [alt]="texts.LOGO_PREVIEW_ALT" />
+        @if (hasPendingLogo()) {
+        <button
+          type="button"
+          class="shops-logo-remove"
+          [attr.aria-label]="texts.LOGO_REMOVE_LABEL"
+          (click)="onLogoRemove()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">{{ logoRemoveIcon }}</span>
+        </button>
+        }
+      </div>
+      }
+    </div>
   </form>
 </app-modal>

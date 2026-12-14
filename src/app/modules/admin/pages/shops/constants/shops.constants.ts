@@ -22,6 +22,10 @@ export const SHOPS_TEXTS = {
   URL_LABEL: 'URL',
   URL_PLACEHOLDER: 'https://example.com',
   URL_INVALID_MESSAGE: 'Введіть дійсний URL',
+  LOGO_LABEL: 'Логотип',
+  LOGO_HINT: 'PNG, JPEG, WEBP, GIF або AVIF, до 10 МБ',
+  LOGO_PREVIEW_ALT: 'Попередній перегляд логотипа',
+  LOGO_REMOVE_LABEL: 'Прибрати вибраний логотип',
   CREATE_SUCCESS_TITLE: 'Магазин створено',
   UPDATE_SUCCESS_TITLE: 'Магазин оновлено',
   DELETE_SUCCESS_TITLE: 'Магазин видалено',
@@ -29,6 +33,7 @@ export const SHOPS_TEXTS = {
 
 export const SHOPS_CREATE_ICON = 'add';
 export const SHOPS_CARD_ICON = 'store';
+export const SHOPS_LOGO_REMOVE_ICON = 'close';
 export const SHOPS_PAGE_SIZE = 10;
 /** Page size used when loading every shop for pickers. */
 export const SHOPS_ALL_PAGE_SIZE = 100;
@@ -39,3 +44,4 @@ export const SHOPS_DATE_LENGTH = 10;
 export const SHOPS_NAME_FIELD_ID = 'shop-name';
 export const SHOPS_DESCRIPTION_FIELD_ID = 'shop-description';
 export const SHOPS_URL_FIELD_ID = 'shop-url';
+export const SHOPS_LOGO_FIELD_ID = 'shop-logo';

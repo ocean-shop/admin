@@ -1,8 +1,12 @@
 <article class="entity-card">
   <div class="entity-meta">
+    @if (entity().imageUrl; as imageUrl) {
+    <img class="entity-logo" [src]="imageUrl" [alt]="entity().title" />
+    } @else {
     <div class="entity-icon" aria-hidden="true">
       <span class="material-symbols-outlined">{{ icon() }}</span>
     </div>
+    }
     <div class="entity-identity">
       <p class="entity-title">
         @if (entity().titleLink; as titleLink) {
