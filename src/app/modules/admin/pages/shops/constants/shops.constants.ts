@@ -23,6 +23,7 @@ export const SHOPS_TEXTS = {
   URL_PLACEHOLDER: 'https://example.com',
   URL_INVALID_MESSAGE: 'Введіть дійсний URL',
   LOGO_LABEL: 'Логотип',
+  LOGO_PICK_LABEL: 'Оберіть зображення логотипа',
   LOGO_HINT: 'PNG, JPEG, WEBP, GIF або AVIF, до 10 МБ',
   LOGO_PREVIEW_ALT: 'Попередній перегляд логотипа',
   LOGO_REMOVE_LABEL: 'Прибрати вибраний логотип',
@@ -34,6 +35,7 @@ export const SHOPS_TEXTS = {
 export const SHOPS_CREATE_ICON = 'add';
 export const SHOPS_CARD_ICON = 'store';
 export const SHOPS_LOGO_REMOVE_ICON = 'close';
+export const SHOPS_LOGO_UPLOAD_ICON = 'cloud_upload';
 export const SHOPS_PAGE_SIZE = 10;
 /** Page size used when loading every shop for pickers. */
 export const SHOPS_ALL_PAGE_SIZE = 100;

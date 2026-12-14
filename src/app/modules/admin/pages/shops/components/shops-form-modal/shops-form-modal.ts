@@ -15,6 +15,7 @@ import {
   SHOPS_DESCRIPTION_FIELD_ID,
   SHOPS_LOGO_FIELD_ID,
   SHOPS_LOGO_REMOVE_ICON,
+  SHOPS_LOGO_UPLOAD_ICON,
   SHOPS_NAME_FIELD_ID,
   SHOPS_TEXTS,
   SHOPS_URL_FIELD_ID,
@@ -44,6 +45,7 @@ export class ShopsFormModal {
   protected readonly logoFieldId = SHOPS_LOGO_FIELD_ID;
   protected readonly logoAccept = IMAGE_UPLOAD_ACCEPT;
   protected readonly logoRemoveIcon = SHOPS_LOGO_REMOVE_ICON;
+  protected readonly logoUploadIcon = SHOPS_LOGO_UPLOAD_ICON;
   protected readonly texts = SHOPS_TEXTS;
 
   protected readonly pendingLogo = signal<string | null>(null);

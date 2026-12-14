@@ -32,12 +32,19 @@
     <div class="shops-logo-field">
       <label class="shops-logo-label" [for]="logoFieldId">{{ texts.LOGO_LABEL }}</label>
       <input
+        #logoInput
         class="shops-logo-input"
         type="file"
         [id]="logoFieldId"
         [accept]="logoAccept"
         (change)="onLogoSelected($event)"
       />
+      <button type="button" class="shops-logo-dropzone" (click)="logoInput.click()">
+        <span class="shops-logo-dropzone-icon" aria-hidden="true">
+          <span class="material-symbols-outlined">{{ logoUploadIcon }}</span>
+        </span>
+        <span class="shops-logo-dropzone-text">{{ texts.LOGO_PICK_LABEL }}</span>
+      </button>
       <p class="shops-logo-hint">{{ texts.LOGO_HINT }}</p>
       @if (logoPreview(); as preview) {
       <div class="shops-logo-preview-row">

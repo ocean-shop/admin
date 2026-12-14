@@ -13,7 +13,19 @@
 }
 
 .shops-logo-input {
-  @apply block w-full rounded-md border border-outline-variant bg-surface-container-lowest text-body text-on-surface file:mr-3 file:cursor-pointer file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-primary;
+  @apply sr-only;
+}
+
+.shops-logo-dropzone {
+  @apply flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-[1.5px] border-dashed border-outline-variant bg-surface-container-low px-4 py-4 text-center transition-ui hover:border-primary/50 hover:bg-primary/5;
+}
+
+.shops-logo-dropzone-icon {
+  @apply inline-flex size-avatar items-center justify-center rounded-full bg-surface-container-lowest text-primary shadow-xs;
+}
+
+.shops-logo-dropzone-text {
+  @apply text-body-sm text-on-surface-variant;
 }
 
 .shops-logo-hint {
@@ -21,13 +33,13 @@
 }
 
 .shops-logo-preview-row {
-  @apply flex items-start gap-2;
+  @apply flex items-center justify-between gap-3 rounded-md border border-outline-variant bg-surface-container-lowest p-2;
 }
 
 .shops-logo-preview {
-  @apply size-24 rounded-md border border-outline-variant object-contain;
+  @apply size-24 shrink-0 rounded-sm border border-surface-dim bg-surface-container object-contain;
 }
 
 .shops-logo-remove {
-  @apply inline-flex size-control-sm items-center justify-center rounded-sm text-on-surface-variant transition-ui hover:bg-error/10 hover:text-error;
+  @apply inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-on-surface-variant transition-ui hover:bg-error/10 hover:text-error;
 }
