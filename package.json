@@ -9,9 +9,10 @@
     "dev": "ng serve -c local",
     "test": "ng test --watch=false --coverage",
     "lint": "ng lint",
-    "format": "prettier --write \"src/**/*.{ts,html,scss,css}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,html,scss,css}\"",
-    "check": "npm run format:check && npm run lint && npm run test && npm run build"
+    "format": "prettier --write \"{src,e2e}/**/*.{ts,html,scss,css}\" playwright.config.ts",
+    "format:check": "prettier --check \"{src,e2e}/**/*.{ts,html,scss,css}\" playwright.config.ts",
+    "e2e": "playwright test",
+    "check": "npm run format:check && npm run lint && npm run test && npm run build && npm run e2e"
   },
   "private": true,
   "packageManager": "npm@11.13.0",
@@ -33,6 +34,7 @@
     "@angular/cli": "^22.0.1",
     "@angular/compiler-cli": "^22.0.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@vitest/coverage-v8": "^4.1.9",
     "angular-eslint": "22.0.0",
     "autoprefixer": "^10.5.0",

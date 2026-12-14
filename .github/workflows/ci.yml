@@ -34,3 +34,20 @@ jobs:
 
       - name: Build project
         run: npm run build
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser tests (mocked API)
+        run: npm run e2e
+        env:
+          NG_CLI_ANALYTICS: 'false'
+
+      - name: Upload e2e report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,82 @@
+{
+  "env": {
+    "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
+    "NG_CLI_ANALYTICS": "false"
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Edit(./.env)",
+      "Write(./.env)",
+      "Edit(./.github/**)",
+      "Write(./.github/**)",
+      "Edit(./.claude/**)",
+      "Write(./.claude/**)",
+      "Edit(./package.json)",
+      "Write(./package.json)",
+      "Edit(./package-lock.json)",
+      "Write(./package-lock.json)",
+      "Edit(./angular.json)",
+      "Write(./angular.json)",
+      "Edit(./tsconfig*.json)",
+      "Write(./tsconfig*.json)",
+      "Edit(./eslint.config.js)",
+      "Write(./eslint.config.js)",
+      "Edit(./.prettierrc)",
+      "Write(./.prettierrc)",
+      "Edit(./playwright.config.ts)",
+      "Write(./playwright.config.ts)",
+      "Edit(./e2e/fixtures/**)",
+      "Write(./e2e/fixtures/**)",
+      "Edit(./e2e/constants/**)",
+      "Write(./e2e/constants/**)",
+      "Edit(./src/environments/**)",
+      "Write(./src/environments/**)",
+      "Edit(./dist/**)",
+      "Write(./dist/**)",
+      "Edit(./coverage/**)",
+      "Write(./coverage/**)",
+      "Edit(./node_modules/**)",
+      "Write(./node_modules/**)",
+      "Edit(./.angular/**)",
+      "Write(./.angular/**)",
+      "Bash(npm install:*)",
+      "Bash(npm i:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(npm update:*)",
+      "Bash(npx playwright install:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git rebase:*)",
+      "Bash(git checkout:*)",
+      "Bash(git switch:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(gh:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/agent/scripts/hooks/format-on-edit.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/agent/scripts/hooks/require-result.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}
