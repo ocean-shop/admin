@@ -198,7 +198,23 @@ describe('ShopsFormModal', () => {
       fixture.detectChanges();
     };
 
-    it('renders a labelled file field limited to the allowed image types', () => {
+    it('has no logo field in create mode', () => {
+      expect(fileInput()).toBeNull();
+      expect(root().textContent).not.toContain(SHOPS_TEXTS.LOGO_LABEL);
+      expect(root().textContent).not.toContain(SHOPS_TEXTS.LOGO_HINT);
+      expect(preview()).toBeNull();
+      expect(removeButton()).toBeNull();
+    });
+
+    it('does not send a logo when creating', async () => {
+      await setName();
+
+      expect(confirmAndGetPayload()).toEqual({ name: 'Ocean Shop' });
+    });
+
+    it('renders a labelled file field limited to the allowed image types in update mode', async () => {
+      await openUpdate({ ...SHOP, logo: '' });
+
       expect(root().textContent).toContain(SHOPS_TEXTS.LOGO_LABEL);
       expect(root().textContent).toContain(SHOPS_TEXTS.LOGO_HINT);
       expect(fileInput().getAttribute('accept')).toBe(IMAGE_UPLOAD_ACCEPT);
@@ -207,6 +223,7 @@ describe('ShopsFormModal', () => {
     });
 
     it('shows a preview and a remove button for a picked image', async () => {
+      await openUpdate({ ...SHOP, logo: '' });
       await pickFiles(pngFile());
 
       expect(preview()?.getAttribute('src')).toBe(PNG_DATA_URL);
@@ -215,6 +232,7 @@ describe('ShopsFormModal', () => {
     });
 
     it('ignores a file that is not an image', async () => {
+      await openUpdate({ ...SHOP, logo: '' });
       await pickFiles(new File(['hello'], 'note.txt', { type: 'text/plain' }));
 
       expect(preview()).toBeNull();
@@ -222,6 +240,7 @@ describe('ShopsFormModal', () => {
     });
 
     it('ignores an image over the size limit', async () => {
+      await openUpdate({ ...SHOP, logo: '' });
       const big = new File(['x'], 'big.png', { type: 'image/png' });
       Object.defineProperty(big, 'size', { value: IMAGE_UPLOAD_MAX_FILE_SIZE_BYTES + 1 });
 
@@ -231,6 +250,7 @@ describe('ShopsFormModal', () => {
     });
 
     it('does nothing when the selection is empty', async () => {
+      await openUpdate({ ...SHOP, logo: '' });
       await pickFiles();
 
       expect(preview()).toBeNull();
@@ -238,6 +258,7 @@ describe('ShopsFormModal', () => {
     });
 
     it('drops a file whose content is not an image data URL', async () => {
+      await openUpdate({ ...SHOP, logo: '' });
       vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(function (
         this: FileReader,
       ) {
@@ -253,6 +274,7 @@ describe('ShopsFormModal', () => {
     });
 
     it('removes the picked logo', async () => {
+      await openUpdate({ ...SHOP, logo: '' });
       await pickFiles(pngFile());
 
       removeButton()?.click();
@@ -261,19 +283,6 @@ describe('ShopsFormModal', () => {
 
       expect(preview()).toBeNull();
       expect(removeButton()).toBeNull();
-    });
-
-    it('sends the logo data URL when creating', async () => {
-      await setName();
-      await pickFiles(pngFile());
-
-      expect(confirmAndGetPayload()).toEqual({ name: 'Ocean Shop', logo: PNG_DATA_URL });
-    });
-
-    it('sends no logo key when creating without a picked file', async () => {
-      await setName();
-
-      expect(confirmAndGetPayload()).toEqual({ name: 'Ocean Shop' });
     });
 
     it('shows the current shop logo in update mode without a remove button', async () => {
@@ -310,6 +319,7 @@ describe('ShopsFormModal', () => {
     });
 
     it('resets the picked logo when the modal closes', async () => {
+      await openUpdate({ ...SHOP, logo: '' });
       await pickFiles(pngFile());
 
       fixture.componentRef.setInput('isOpen', false);

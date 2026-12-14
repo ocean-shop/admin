@@ -21,8 +21,12 @@ import {
 const buildFormData = (overrides: Partial<ShopSettingsFormData> = {}): ShopSettingsFormData => ({
   features: { ...SHOP_DEFAULT_FEATURE_FLAGS },
   colors: { ...SHOP_DEFAULT_COLOR_SCHEME },
+  logo: '',
   ...overrides,
 });
+
+const LOGO_URL = 'https://cdn.test/logo.png';
+const LOGO_DATA_URL = 'data:image/png;base64,AAAA';
 
 describe('shop settings form helper', () => {
   describe('mapShopSettingsToFormData', () => {
@@ -52,6 +56,13 @@ describe('shop settings form helper', () => {
       expect(data.colors.accent).toBe('#abcdef');
       expect(data.colors.muted).toBe(SHOP_DEFAULT_COLOR_SCHEME.muted);
       expect(data.colors.footer).toBe(SHOP_DEFAULT_COLOR_SCHEME.footer);
+    });
+
+    it('maps the logo, trimming it and falling back to an empty string', () => {
+      expect(mapShopSettingsToFormData({ logo: `  ${LOGO_URL} ` }).logo).toBe(LOGO_URL);
+      expect(mapShopSettingsToFormData({ logo: null }).logo).toBe('');
+      expect(mapShopSettingsToFormData({}).logo).toBe('');
+      expect(mapShopSettingsToFormData({ logo: '   ' }).logo).toBe('');
     });
 
     it('handles a null color scheme', () => {
@@ -96,6 +107,13 @@ describe('shop settings form helper', () => {
         features: { ...SHOP_DEFAULT_FEATURE_FLAGS, usePhoneLogin: true },
       });
       expect(isShopSettingsDirty(current, saved)).toBe(true);
+    });
+
+    it('is true when the logo changes', () => {
+      expect(isShopSettingsDirty(buildFormData({ logo: LOGO_DATA_URL }), saved)).toBe(true);
+      expect(
+        isShopSettingsDirty(buildFormData({ logo: LOGO_URL }), buildFormData({ logo: LOGO_URL })),
+      ).toBe(false);
     });
 
     it('is true when a color changes or becomes invalid', () => {
@@ -149,6 +167,31 @@ describe('shop settings form helper', () => {
         useAutomaticPayment: true,
         colorScheme: { accent: null, muted: '#abcdef' },
       });
+    });
+  });
+
+  describe('buildShopSettingsPayload logo', () => {
+    it('sends a newly picked logo', () => {
+      expect(
+        buildShopSettingsPayload(
+          buildFormData({ logo: LOGO_DATA_URL }),
+          buildFormData({ logo: LOGO_URL }),
+        ),
+      ).toEqual({ logo: LOGO_DATA_URL });
+    });
+
+    it('sends a logo when there was none saved', () => {
+      expect(
+        buildShopSettingsPayload(buildFormData({ logo: LOGO_DATA_URL }), buildFormData()),
+      ).toEqual({ logo: LOGO_DATA_URL });
+    });
+
+    it('omits the logo when unchanged or empty', () => {
+      const same = buildFormData({ logo: LOGO_URL });
+      expect(buildShopSettingsPayload(same, same)).not.toHaveProperty('logo');
+      expect(
+        buildShopSettingsPayload(buildFormData({ logo: '' }), buildFormData({ logo: LOGO_URL })),
+      ).not.toHaveProperty('logo');
     });
   });
 

@@ -29,6 +29,7 @@
       [control]="shopForm.url"
     />
 
+    @if (isLogoFieldVisible()) {
     <div class="shops-logo-field">
       <label class="shops-logo-label" [for]="logoFieldId">{{ texts.LOGO_LABEL }}</label>
       <input
@@ -62,5 +63,6 @@
       </div>
       }
     </div>
+    }
   </form>
 </app-modal>

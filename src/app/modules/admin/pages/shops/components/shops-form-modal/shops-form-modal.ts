@@ -73,6 +73,7 @@ export class ShopsFormModal {
       ? SHOPS_TEXTS.MODAL_CREATE_CONFIRM_LABEL
       : SHOPS_TEXTS.MODAL_UPDATE_CONFIRM_LABEL,
   );
+  protected readonly isLogoFieldVisible = computed(() => this.mode() === ShopModalModeEnum.Update);
   protected readonly isFormValid = computed(
     () =>
       this.shopForm.name().valid() &&
@@ -147,7 +148,7 @@ export class ShopsFormModal {
       return null;
     }
 
-    const logo = this.pendingLogo();
+    const logo = this.isLogoFieldVisible() ? this.pendingLogo() : null;
 
     return {
       name,

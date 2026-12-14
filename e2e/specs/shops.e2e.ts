@@ -44,41 +44,19 @@ test.describe('Shops (logo)', () => {
     await capture('list-with-and-without-logo');
   });
 
-  test('create modal shows an empty logo field', async ({ page, capture }) => {
+  test('create modal has no logo field', async ({ page, capture }) => {
     await page.goto('/admin/shops');
     await page.getByRole('button', { name: SHOPS_TEXTS.CREATE_LABEL }).click();
 
     const dialog = page.getByRole('dialog', { name: SHOPS_TEXTS.MODAL_CREATE_TITLE });
-    await expect(dialog.getByLabel(SHOPS_TEXTS.LOGO_LABEL)).toBeVisible();
-    await expect(dialog.getByText(SHOPS_TEXTS.LOGO_HINT)).toBeVisible();
+    await expect(dialog.getByLabel(SHOPS_TEXTS.NAME_LABEL)).toBeVisible();
+    await expect(dialog.getByLabel(SHOPS_TEXTS.LOGO_LABEL)).toHaveCount(0);
+    await expect(dialog.getByText(SHOPS_TEXTS.LOGO_HINT)).toHaveCount(0);
     await expect(dialog.getByRole('img', { name: SHOPS_TEXTS.LOGO_PREVIEW_ALT })).toHaveCount(0);
     await capture('create-modal-default');
   });
 
-  test('create with a picked logo sends the data URL', async ({ page, api, capture }) => {
-    await page.goto('/admin/shops');
-    await page.getByRole('button', { name: SHOPS_TEXTS.CREATE_LABEL }).click();
-    const dialog = page.getByRole('dialog', { name: SHOPS_TEXTS.MODAL_CREATE_TITLE });
-
-    await dialog.getByLabel(SHOPS_TEXTS.NAME_LABEL).fill('New Shop');
-    await dialog.getByLabel(SHOPS_TEXTS.LOGO_LABEL).setInputFiles(pngFile());
-
-    await expect(dialog.getByRole('img', { name: SHOPS_TEXTS.LOGO_PREVIEW_ALT })).toBeVisible();
-    await expect(dialog.getByRole('button', { name: SHOPS_TEXTS.LOGO_REMOVE_LABEL })).toBeVisible();
-    await capture('create-modal-logo-selected');
-
-    await dialog.getByRole('button', { name: SHOPS_TEXTS.MODAL_CREATE_CONFIRM_LABEL }).click();
-
-    await expect(dialog).toBeHidden();
-    const calls = api.callsTo('/catalog/shops', 'POST');
-    expect(calls).toHaveLength(1);
-    expect(calls[0].body).toEqual({ name: 'New Shop', logo: E2E_LOGO_DATA_URL });
-    expect((calls[0].body as { logo: string }).logo.startsWith('data:image/png;base64,')).toBe(
-      true,
-    );
-  });
-
-  test('create without a logo sends no logo key', async ({ page, api }) => {
+  test('create sends no logo key', async ({ page, api }) => {
     await page.goto('/admin/shops');
     await page.getByRole('button', { name: SHOPS_TEXTS.CREATE_LABEL }).click();
     const dialog = page.getByRole('dialog', { name: SHOPS_TEXTS.MODAL_CREATE_TITLE });
@@ -90,36 +68,6 @@ test.describe('Shops (logo)', () => {
     expect(api.callsTo('/catalog/shops', 'POST').map((call) => call.body)).toEqual([
       { name: 'New Shop' },
     ]);
-  });
-
-  test('a non-image file is ignored', async ({ page, capture }) => {
-    await page.goto('/admin/shops');
-    await page.getByRole('button', { name: SHOPS_TEXTS.CREATE_LABEL }).click();
-    const dialog = page.getByRole('dialog', { name: SHOPS_TEXTS.MODAL_CREATE_TITLE });
-
-    await dialog.getByLabel(SHOPS_TEXTS.LOGO_LABEL).setInputFiles(textFile);
-
-    await expect(dialog.getByRole('img', { name: SHOPS_TEXTS.LOGO_PREVIEW_ALT })).toHaveCount(0);
-    await expect(dialog.getByRole('button', { name: SHOPS_TEXTS.LOGO_REMOVE_LABEL })).toHaveCount(
-      0,
-    );
-    await capture('create-modal-invalid-file-ignored');
-  });
-
-  test('the remove button clears the picked logo', async ({ page }) => {
-    await page.goto('/admin/shops');
-    await page.getByRole('button', { name: SHOPS_TEXTS.CREATE_LABEL }).click();
-    const dialog = page.getByRole('dialog', { name: SHOPS_TEXTS.MODAL_CREATE_TITLE });
-
-    await dialog.getByLabel(SHOPS_TEXTS.LOGO_LABEL).setInputFiles(pngFile());
-    await expect(dialog.getByRole('img', { name: SHOPS_TEXTS.LOGO_PREVIEW_ALT })).toBeVisible();
-
-    await dialog.getByRole('button', { name: SHOPS_TEXTS.LOGO_REMOVE_LABEL }).click();
-
-    await expect(dialog.getByRole('img', { name: SHOPS_TEXTS.LOGO_PREVIEW_ALT })).toHaveCount(0);
-    await expect(dialog.getByRole('button', { name: SHOPS_TEXTS.LOGO_REMOVE_LABEL })).toHaveCount(
-      0,
-    );
   });
 
   test('update modal previews the current logo and sends no logo unless changed', async ({
@@ -168,19 +116,32 @@ test.describe('Shops (logo)', () => {
     expect((calls[0].body as { logo: string }).logo).toBe(E2E_LOGO_DATA_URL);
   });
 
-  test('reopening the create modal resets the picked logo', async ({ page }) => {
+  test('a non-image file is ignored in the update modal', async ({ page }) => {
+    await page.goto('/admin/shops');
+    const coralCard = page.locator('article', {
+      has: page.getByRole('link', { name: CORAL.name }),
+    });
+    await coralCard.getByRole('button', { name: ENTITY_CARD_TEXTS.EDIT_LABEL }).click();
+    const dialog = page.getByRole('dialog', { name: SHOPS_TEXTS.MODAL_UPDATE_TITLE });
+
+    await dialog.getByLabel(SHOPS_TEXTS.LOGO_LABEL).setInputFiles(textFile);
+
+    await expect(dialog.getByRole('img', { name: SHOPS_TEXTS.LOGO_PREVIEW_ALT })).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: SHOPS_TEXTS.LOGO_REMOVE_LABEL })).toHaveCount(
+      0,
+    );
+  });
+
+  test('reopening the create modal still shows no logo field', async ({ page }) => {
     await page.goto('/admin/shops');
     await page.getByRole('button', { name: SHOPS_TEXTS.CREATE_LABEL }).click();
     const dialog = page.getByRole('dialog', { name: SHOPS_TEXTS.MODAL_CREATE_TITLE });
-    await dialog.getByLabel(SHOPS_TEXTS.LOGO_LABEL).setInputFiles(pngFile());
-    await expect(dialog.getByRole('img', { name: SHOPS_TEXTS.LOGO_PREVIEW_ALT })).toBeVisible();
-
     await dialog.getByRole('button', { name: MODAL_TEXTS.CLOSE_LABEL }).click();
     await expect(dialog).toBeHidden();
     await page.getByRole('button', { name: SHOPS_TEXTS.CREATE_LABEL }).click();
 
     const reopened = page.getByRole('dialog', { name: SHOPS_TEXTS.MODAL_CREATE_TITLE });
-    await expect(reopened.getByLabel(SHOPS_TEXTS.LOGO_LABEL)).toBeVisible();
-    await expect(reopened.getByRole('img', { name: SHOPS_TEXTS.LOGO_PREVIEW_ALT })).toHaveCount(0);
+    await expect(reopened.getByLabel(SHOPS_TEXTS.NAME_LABEL)).toBeVisible();
+    await expect(reopened.getByLabel(SHOPS_TEXTS.LOGO_LABEL)).toHaveCount(0);
   });
 });

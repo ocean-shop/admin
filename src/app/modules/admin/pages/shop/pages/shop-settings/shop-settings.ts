@@ -20,6 +20,7 @@ import { buildShopPageBreadcrumbs } from '../../helpers/shop-breadcrumbs/shop-br
 import { ShopColorContrast } from './components/shop-color-contrast/shop-color-contrast';
 import { ShopColorRow } from './components/shop-color-row/shop-color-row';
 import { ShopFeatureToggle } from './components/shop-feature-toggle/shop-feature-toggle';
+import { ShopLogoField } from './components/shop-logo-field/shop-logo-field';
 import { ShopStorefrontPreview } from './components/shop-storefront-preview/shop-storefront-preview';
 import {
   SHOP_DEFAULT_COLOR_SCHEME,
@@ -52,6 +53,7 @@ import { ShopSettingsService } from './services/shop-settings/shop-settings.serv
     Button,
     ActionBar,
     ShopFeatureToggle,
+    ShopLogoField,
     ShopColorRow,
     ShopStorefrontPreview,
     ShopColorContrast,
@@ -89,7 +91,7 @@ export class ShopSettings {
 
   /** Last saved state; the form resets to it whenever the server data changes. */
   private readonly savedData = computed(() => mapShopSettingsToFormData(this.settingsQuery.data()));
-  private readonly formModel = linkedSignal(() => this.savedData());
+  protected readonly formModel = linkedSignal(() => this.savedData());
   protected readonly settingsForm = form(this.formModel, applyShopSettingsValidators);
 
   protected readonly isShopContextReady = computed(() => Boolean(this.shopId()));
@@ -112,6 +114,9 @@ export class ShopSettings {
   protected readonly isDirty = computed(() =>
     isShopSettingsDirty(this.formModel(), this.savedData()),
   );
+  protected readonly isLogoChanged = computed(
+    () => this.formModel().logo !== this.savedData().logo,
+  );
   protected readonly isInvalid = computed(() => this.settingsForm().invalid());
   protected readonly status = computed(
     () => SHOP_SETTINGS_STATUS_VIEWS[resolveShopSettingsStatus(this.isInvalid(), this.isDirty())],
@@ -122,6 +127,14 @@ export class ShopSettings {
 
   protected onResetColors(): void {
     this.formModel.update((data) => ({ ...data, colors: { ...SHOP_DEFAULT_COLOR_SCHEME } }));
+  }
+
+  protected onLogoPicked(dataUrl: string): void {
+    this.formModel.update((data) => ({ ...data, logo: dataUrl }));
+  }
+
+  protected onLogoRemoved(): void {
+    this.formModel.update((data) => ({ ...data, logo: this.savedData().logo }));
   }
 
   protected onDiscard(): void {

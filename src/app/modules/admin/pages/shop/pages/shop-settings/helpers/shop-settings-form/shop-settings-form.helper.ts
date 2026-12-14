@@ -46,7 +46,7 @@ export const mapShopSettingsToFormData = (
     };
   }, {} as ShopColorScheme);
 
-  return { features, colors };
+  return { features, colors, logo: response?.logo?.trim() || '' };
 };
 
 /** Typed colors with invalid entries replaced by `fallback` (the saved palette). */
@@ -73,6 +73,7 @@ export const isShopSettingsDirty = (
   current: ShopSettingsFormData,
   saved: ShopSettingsFormData,
 ): boolean =>
+  current.logo !== saved.logo ||
   SHOP_FEATURE_OPTIONS.some(({ key }) => current.features[key] !== saved.features[key]) ||
   SHOP_COLOR_TOKENS.some((token) => isColorDirty(current.colors[token], saved.colors[token]));
 
@@ -111,6 +112,10 @@ export const buildShopSettingsPayload = (
 
   if (Object.keys(colorScheme).length > 0) {
     payload.colorScheme = colorScheme;
+  }
+
+  if (current.logo && current.logo !== saved.logo) {
+    payload.logo = current.logo;
   }
 
   return payload;

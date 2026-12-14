@@ -190,6 +190,115 @@ describe('ShopSettings', () => {
     expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.clean);
   });
 
+  describe('logo', () => {
+    const SAVED_LOGO = 'https://cdn.test/saved-logo.png';
+    const PICKED_LOGO = 'data:image/png;base64,AAAA';
+
+    const preview = (): HTMLImageElement | null =>
+      element.querySelector(`img[alt="${SHOP_SETTINGS_TEXTS.LOGO_PREVIEW_ALT}"]`);
+    const removeButton = (): HTMLButtonElement | null =>
+      element.querySelector(`button[aria-label="${SHOP_SETTINGS_TEXTS.LOGO_REMOVE_LABEL}"]`);
+    const pick = async (dataUrl = PICKED_LOGO): Promise<void> => {
+      component.onLogoPicked(dataUrl);
+      await fixture.whenStable();
+    };
+
+    it('shows the logo section with an empty hint when no logo is saved', async () => {
+      await setup();
+
+      expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOGO_TITLE);
+      expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOGO_DESCRIPTION);
+      expect(element.querySelector('app-shop-logo-field')).not.toBeNull();
+      expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOGO_EMPTY_MESSAGE);
+      expect(preview()).toBeNull();
+      expect(component.formModel().logo).toBe('');
+      expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.clean);
+    });
+
+    it('shows the current logo from the query', async () => {
+      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logo: SAVED_LOGO })));
+      await setup();
+
+      expect(preview()?.getAttribute('src')).toBe(SAVED_LOGO);
+      expect(element.textContent).not.toContain(SHOP_SETTINGS_TEXTS.LOGO_EMPTY_MESSAGE);
+      expect(removeButton()).toBeNull();
+      expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.clean);
+    });
+
+    it('makes the page dirty when a logo is picked and previews it', async () => {
+      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logo: SAVED_LOGO })));
+      await setup();
+
+      await pick();
+
+      expect(preview()?.getAttribute('src')).toBe(PICKED_LOGO);
+      expect(removeButton()).not.toBeNull();
+      expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.dirty);
+      expect(buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).disabled).toBe(false);
+    });
+
+    it('drops the pending pick on remove and returns to the saved logo', async () => {
+      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logo: SAVED_LOGO })));
+      await setup();
+      await pick();
+
+      removeButton()?.click();
+      await fixture.whenStable();
+
+      expect(preview()?.getAttribute('src')).toBe(SAVED_LOGO);
+      expect(removeButton()).toBeNull();
+      expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.clean);
+    });
+
+    it('discard drops the pending logo', async () => {
+      await setup();
+      await pick();
+
+      buttonByText(SHOP_SETTINGS_TEXTS.DISCARD_LABEL).click();
+      await fixture.whenStable();
+
+      expect(component.formModel().logo).toBe('');
+      expect(preview()).toBeNull();
+      expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.clean);
+    });
+
+    it('saves the picked logo and shows it as saved afterwards', async () => {
+      const saved = buildResponse({ logo: PICKED_LOGO });
+      mockService.updateShopSettings.mockReturnValue(of(saved));
+      await setup();
+      await pick();
+      mockService.getShopSettings.mockReturnValue(of(saved));
+
+      buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).click();
+      await flushQueries(fixture);
+
+      expect(mockService.updateShopSettings).toHaveBeenCalledWith('shop-1', {
+        logo: PICKED_LOGO,
+      });
+      expect(mockToaster.success).toHaveBeenCalledWith(SHOP_SETTINGS_TEXTS.SAVE_SUCCESS_TITLE);
+      expect(preview()?.getAttribute('src')).toBe(PICKED_LOGO);
+      expect(removeButton()).toBeNull();
+      expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.clean);
+    });
+
+    it('does not send the logo when only another setting changed', async () => {
+      const saved = buildResponse({ logo: SAVED_LOGO, usePhoneLogin: true });
+      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logo: SAVED_LOGO })));
+      mockService.updateShopSettings.mockReturnValue(of(saved));
+      await setup();
+
+      (element.querySelector('#shop-feature-usePhoneLogin') as HTMLInputElement).click();
+      await fixture.whenStable();
+      buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).click();
+      await flushQueries(fixture);
+
+      expect(mockService.updateShopSettings).toHaveBeenCalledWith('shop-1', {
+        usePhoneLogin: true,
+      });
+      expect(mockService.updateShopSettings.mock.calls[0][1]).not.toHaveProperty('logo');
+    });
+  });
+
   it('ignores save when nothing changed', async () => {
     await setup();
 
