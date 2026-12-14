@@ -5,6 +5,7 @@ export type ShopApiItem = {
   name?: string | null;
   description?: string | null;
   url?: string | null;
+  logo?: string | null;
   created?: string | null;
   updated?: string | null;
   createdAt?: string | null;
@@ -23,5 +24,6 @@ export type Shop = {
   name: string;
   description: string;
   url: string;
+  logo: string;
   createdAt: string;
 };

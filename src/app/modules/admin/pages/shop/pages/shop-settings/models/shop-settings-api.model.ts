@@ -6,9 +6,11 @@ export type ShopSettingsApiResponse = Partial<Record<keyof ShopFeatureFlags, boo
   shopId?: string | null;
   colorScheme?: Partial<ShopColorScheme> | null;
   updatedAt?: string | null;
+  logo?: string | null;
 };
 
 /** Partial update: only the sent fields change. */
 export type ShopSettingsUpdatePayload = Partial<ShopFeatureFlags> & {
   colorScheme?: ShopColorSchemePatch;
+  logo?: string;
 };

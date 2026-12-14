@@ -1,0 +1,41 @@
+@reference "../../../../../../../../../styles.scss";
+
+.shop-logo-field {
+  @apply flex flex-col gap-2;
+}
+
+.shop-logo-input {
+  @apply sr-only;
+}
+
+.shop-logo-dropzone {
+  @apply flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-[1.5px] border-dashed border-outline-variant bg-surface-container-low px-4 py-4 text-center transition-ui hover:border-primary/50 hover:bg-primary/5;
+}
+
+.shop-logo-dropzone-icon {
+  @apply inline-flex size-avatar items-center justify-center rounded-full bg-surface-container-lowest text-primary shadow-xs;
+}
+
+.shop-logo-dropzone-text {
+  @apply text-body-sm text-on-surface-variant;
+}
+
+.shop-logo-hint {
+  @apply m-0 text-caption text-on-surface-variant;
+}
+
+.shop-logo-preview-row {
+  @apply flex items-center justify-between gap-3 rounded-md border border-outline-variant bg-surface-container-lowest p-2;
+}
+
+.shop-logo-preview {
+  @apply size-24 shrink-0 rounded-sm border border-surface-dim bg-surface-container object-contain;
+}
+
+.shop-logo-empty {
+  @apply m-0 text-body-sm text-on-surface-variant;
+}
+
+.shop-logo-remove {
+  @apply ml-auto inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-on-surface-variant transition-ui hover:bg-error/10 hover:text-error;
+}

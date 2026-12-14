@@ -11,6 +11,19 @@
   <app-state-message [message]="textData.LOADING_MESSAGE" />
   } @if (isReady()) {
   <app-section-card
+    [title]="textData.LOGO_TITLE"
+    [icon]="icons.LOGO"
+    [description]="textData.LOGO_DESCRIPTION"
+  >
+    <app-shop-logo-field
+      [logo]="formModel().logo"
+      [canRemove]="isLogoChanged()"
+      (picked)="onLogoPicked($event)"
+      (removed)="onLogoRemoved()"
+    />
+  </app-section-card>
+
+  <app-section-card
     [title]="textData.FEATURES_TITLE"
     [icon]="icons.FEATURES"
     [description]="textData.FEATURES_DESCRIPTION"

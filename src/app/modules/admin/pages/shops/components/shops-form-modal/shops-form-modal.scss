@@ -3,3 +3,43 @@
 .shops-form-modal-form {
   @apply flex flex-col gap-5;
 }
+
+.shops-logo-field {
+  @apply flex flex-col gap-2;
+}
+
+.shops-logo-label {
+  @apply text-label font-medium text-on-surface;
+}
+
+.shops-logo-input {
+  @apply sr-only;
+}
+
+.shops-logo-dropzone {
+  @apply flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-[1.5px] border-dashed border-outline-variant bg-surface-container-low px-4 py-4 text-center transition-ui hover:border-primary/50 hover:bg-primary/5;
+}
+
+.shops-logo-dropzone-icon {
+  @apply inline-flex size-avatar items-center justify-center rounded-full bg-surface-container-lowest text-primary shadow-xs;
+}
+
+.shops-logo-dropzone-text {
+  @apply text-body-sm text-on-surface-variant;
+}
+
+.shops-logo-hint {
+  @apply m-0 text-caption text-on-surface-variant;
+}
+
+.shops-logo-preview-row {
+  @apply flex items-center justify-between gap-3 rounded-md border border-outline-variant bg-surface-container-lowest p-2;
+}
+
+.shops-logo-preview {
+  @apply size-24 shrink-0 rounded-sm border border-surface-dim bg-surface-container object-contain;
+}
+
+.shops-logo-remove {
+  @apply inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-on-surface-variant transition-ui hover:bg-error/10 hover:text-error;
+}

@@ -5,4 +5,6 @@ import { ShopFeatureFlags } from './shop-feature-flags.model';
 export type ShopSettingsFormData = {
   features: ShopFeatureFlags;
   colors: ShopColorScheme;
+  /** Current or saved logo URL, or a picked data URL; '' means none. */
+  logo: string;
 };

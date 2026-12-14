@@ -16,6 +16,13 @@ export const SHOP_SETTINGS_TEXTS = {
   LOADING_MESSAGE: 'Завантаження налаштувань...',
   FEATURES_TITLE: 'Функції магазину',
   FEATURES_DESCRIPTION: 'Зміни набудуть чинності на вітрині після збереження.',
+  LOGO_TITLE: 'Логотип',
+  LOGO_DESCRIPTION: 'Показується в шапці вітрини та на картці магазину',
+  LOGO_PICK_LABEL: 'Оберіть зображення логотипа',
+  LOGO_HINT: 'PNG, JPEG, WEBP, GIF або AVIF, до 10 МБ',
+  LOGO_EMPTY_MESSAGE: 'Логотип ще не завантажено',
+  LOGO_PREVIEW_ALT: 'Логотип магазину',
+  LOGO_REMOVE_LABEL: 'Прибрати вибраний логотип',
   FEATURE_ON: 'Увімкнено',
   FEATURE_OFF: 'Вимкнено',
   COLORS_TITLE: 'Колірна схема вітрини',
@@ -43,6 +50,9 @@ export const SHOP_SETTINGS_TEXTS = {
 export const SHOP_SETTINGS_SECTION_PATH = 'settings';
 
 export const SHOP_SETTINGS_ICONS = {
+  LOGO: 'image',
+  LOGO_UPLOAD: 'cloud_upload',
+  LOGO_REMOVE: 'close',
   FEATURES: 'toggle_on',
   COLORS: 'palette',
   RESET: 'restart_alt',
@@ -313,3 +323,4 @@ export const SHOP_USAGE_PLURAL_RULE = {
 export const SHOP_PREVIEW_CSS_VAR_PREFIX = '--preview-';
 export const SHOP_COLOR_FIELD_ID_PREFIX = 'shop-color-';
 export const SHOP_FEATURE_SWITCH_ID_PREFIX = 'shop-feature-';
+export const SHOP_SETTINGS_LOGO_FIELD_ID = 'shop-settings-logo';

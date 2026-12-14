@@ -20,6 +20,10 @@
   @apply inline-flex size-avatar shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary;
 }
 
+.entity-logo {
+  @apply size-avatar shrink-0 rounded-full object-cover;
+}
+
 .entity-title {
   @apply m-0 truncate text-title-sm text-on-surface;
 }

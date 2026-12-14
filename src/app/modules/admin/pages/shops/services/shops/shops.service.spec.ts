@@ -59,6 +59,24 @@ describe('ShopsService', () => {
     req.flush({ id: 'shop-1' });
   });
 
+  it('forwards the logo data URL when creating a shop', () => {
+    const payload: ShopCreatePayload = { name: 'Ocean Shop', logo: 'data:image/png;base64,AAAA' };
+    service.createShop(payload).subscribe();
+
+    const req = httpMock.expectOne(`${API_URL}/catalog/shops`);
+    expect(req.request.body).toEqual(payload);
+    req.flush({ id: 'shop-1' });
+  });
+
+  it('forwards the logo data URL when updating a shop', () => {
+    const payload: ShopUpdatePayload = { logo: 'data:image/png;base64,AAAA' };
+    service.updateShop('shop-1', payload).subscribe();
+
+    const req = httpMock.expectOne(`${API_URL}/catalog/shops/shop-1`);
+    expect(req.request.body).toEqual(payload);
+    req.flush({ id: 'shop-1' });
+  });
+
   it('deletes shop by id', () => {
     service.deleteShop('shop-1').subscribe();
 

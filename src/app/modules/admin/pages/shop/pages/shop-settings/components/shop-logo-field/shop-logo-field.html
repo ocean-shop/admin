@@ -1,0 +1,34 @@
+<div class="shop-logo-field">
+  <input
+    #logoInput
+    class="shop-logo-input"
+    type="file"
+    [id]="fieldId"
+    [accept]="accept"
+    [attr.aria-label]="textData.LOGO_TITLE"
+    (change)="onFileSelected($event)"
+  />
+  <button type="button" class="shop-logo-dropzone" (click)="logoInput.click()">
+    <span class="shop-logo-dropzone-icon" aria-hidden="true">
+      <span class="material-symbols-outlined">{{ icons.LOGO_UPLOAD }}</span>
+    </span>
+    <span class="shop-logo-dropzone-text">{{ textData.LOGO_PICK_LABEL }}</span>
+  </button>
+  <p class="shop-logo-hint">{{ textData.LOGO_HINT }}</p>
+  <div class="shop-logo-preview-row">
+    @if (logo(); as preview) {
+    <img class="shop-logo-preview" [src]="preview" [alt]="textData.LOGO_PREVIEW_ALT" />
+    } @else {
+    <p class="shop-logo-empty">{{ textData.LOGO_EMPTY_MESSAGE }}</p>
+    } @if (canRemove()) {
+    <button
+      type="button"
+      class="shop-logo-remove"
+      [attr.aria-label]="textData.LOGO_REMOVE_LABEL"
+      (click)="onRemove()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">{{ icons.LOGO_REMOVE }}</span>
+    </button>
+    }
+  </div>
+</div>
