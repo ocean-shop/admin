@@ -46,7 +46,7 @@ export const mapShopSettingsToFormData = (
     };
   }, {} as ShopColorScheme);
 
-  return { features, colors, logo: response?.logo?.trim() || '' };
+  return { features, colors, logo: response?.logoUrl?.trim() || '' };
 };
 
 /** Typed colors with invalid entries replaced by `fallback` (the saved palette). */

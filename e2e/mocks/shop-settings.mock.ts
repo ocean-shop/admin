@@ -7,7 +7,7 @@ export const E2E_SETTINGS_SHOP_ID = 'shop-ocean';
 /** Host of saved logos (the backend returns CDN URLs). Served locally by `mockLogoCdn`. */
 export const E2E_LOGO_CDN_ORIGIN = 'https://cdn.test';
 
-/** GET/PATCH /settings/shops/:shopId body; `logo` is the current logo (data URL / URL) or null. */
+/** GET/PATCH /settings/shops/:shopId body; `logoUrl` is the saved logo URL or null. */
 export const buildShopSettingsResponse = (overrides: object = {}): object => ({
   shopId: E2E_SETTINGS_SHOP_ID,
   useUkrposhta: false,
@@ -17,7 +17,7 @@ export const buildShopSettingsResponse = (overrides: object = {}): object => ({
   useCoupons: false,
   useAiReviewModeration: false,
   colorScheme: {},
-  logo: null,
+  logoUrl: null,
   updatedAt: '2026-11-18T07:00:00.000Z',
   ...overrides,
 });
@@ -31,7 +31,9 @@ export const mockShopSettings = (api: ApiMock, overrides: object = {}): ApiMock 
   return api
     .get('/settings/shops/:shopId', () => ({ body: settings }))
     .patch('/settings/shops/:shopId', ({ body }) => {
-      settings = { ...settings, ...(body as object) };
+      // Like the backend: the logo is sent as `logo` and returned as `logoUrl`.
+      const { logo, ...rest } = body as { logo?: string | null };
+      settings = { ...settings, ...rest, ...(logo === undefined ? {} : { logoUrl: logo }) };
       return { body: settings };
     });
 };
