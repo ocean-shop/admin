@@ -15,6 +15,10 @@ import { PageHeader } from '@ui/page-header/page-header';
 import { PageLayout } from '@ui/page-layout/page-layout';
 import { SectionCard } from '@ui/section-card/section-card';
 import { StateMessage } from '@ui/state-message/state-message';
+import { SHOPS_ALL_PAGE_SIZE } from '../../../shops/constants/shops.constants';
+import { SHOPS_QUERY_KEYS } from '../../../shops/constants/shops-query-keys.constants';
+import { ShopApiItem } from '../../../shops/models/shop.model';
+import { ShopsService } from '../../../shops/services/shops/shops.service';
 import { SHOP_QUERY_KEYS } from '../../constants/shop-query-keys.constants';
 import { buildShopPageBreadcrumbs } from '../../helpers/shop-breadcrumbs/shop-breadcrumbs.helper';
 import { ShopColorContrast } from './components/shop-color-contrast/shop-color-contrast';
@@ -30,8 +34,10 @@ import {
   SHOP_SETTINGS_TEXTS,
 } from './constants/shop-settings.constants';
 import { buildColorGroupViews } from './helpers/shop-color-view/shop-color-view.helper';
+import { findShopLogo, replaceShopInList } from './helpers/shop-logo/shop-logo.helper';
 import {
   applyShopSettingsValidators,
+  buildShopLogoPayload,
   buildShopSettingsPayload,
   isDefaultColorScheme,
   isShopSettingsDirty,
@@ -39,6 +45,7 @@ import {
   resolveEffectiveColors,
   resolveShopSettingsStatus,
 } from './helpers/shop-settings-form/shop-settings-form.helper';
+import { ShopSettingsSaveResult } from './models/shop-settings-save-result.model';
 import { ShopSettingsSaveVariables } from './models/shop-settings-save-variables.model';
 import { ShopSettingsService } from './services/shop-settings/shop-settings.service';
 
@@ -63,6 +70,7 @@ import { ShopSettingsService } from './services/shop-settings/shop-settings.serv
 })
 export class ShopSettings {
   private readonly shopSettingsService = inject(ShopSettingsService);
+  private readonly shopsService = inject(ShopsService);
   private readonly toasterService = inject(ToasterService);
   private readonly queryClient = injectQueryClient();
 
@@ -84,22 +92,50 @@ export class ShopSettings {
     };
   });
 
+  protected readonly shopsQuery = injectQuery(() => ({
+    queryKey: SHOPS_QUERY_KEYS.all,
+    enabled: Boolean(this.shopId()),
+    queryFn: () => lastValueFrom(this.shopsService.getAllShops(SHOPS_ALL_PAGE_SIZE)),
+  }));
+
+  /** Settings first, then the shop logo; a failed settings save never sends the logo. */
   protected readonly saveMutation = injectMutation(() => ({
-    mutationFn: ({ shopId, payload }: ShopSettingsSaveVariables) =>
-      lastValueFrom(this.shopSettingsService.updateShopSettings(shopId, payload)),
+    mutationFn: async ({
+      shopId,
+      settingsPayload,
+      logoPayload,
+    }: ShopSettingsSaveVariables): Promise<ShopSettingsSaveResult> => {
+      const settings = settingsPayload
+        ? await lastValueFrom(this.shopSettingsService.updateShopSettings(shopId, settingsPayload))
+        : null;
+      const shop = logoPayload
+        ? await lastValueFrom(this.shopsService.updateShop(shopId, logoPayload))
+        : null;
+      return { settings, shop };
+    },
   }));
 
   /** Last saved state; the form resets to it whenever the server data changes. */
-  private readonly savedData = computed(() => mapShopSettingsToFormData(this.settingsQuery.data()));
+  private readonly shopLogo = computed(() =>
+    findShopLogo(this.shopsQuery.data(), this.shopId() ?? ''),
+  );
+  private readonly savedData = computed(() =>
+    mapShopSettingsToFormData(this.settingsQuery.data(), this.shopLogo()),
+  );
   protected readonly formModel = linkedSignal(() => this.savedData());
   protected readonly settingsForm = form(this.formModel, applyShopSettingsValidators);
 
   protected readonly isShopContextReady = computed(() => Boolean(this.shopId()));
   protected readonly isLoading = computed(
-    () => this.isShopContextReady() && this.settingsQuery.isPending(),
+    () =>
+      this.isShopContextReady() && (this.settingsQuery.isPending() || this.shopsQuery.isPending()),
   );
-  protected readonly hasError = computed(() => this.settingsQuery.isError());
-  protected readonly isReady = computed(() => Boolean(this.settingsQuery.data()));
+  protected readonly hasError = computed(
+    () => this.settingsQuery.isError() || this.shopsQuery.isError(),
+  );
+  protected readonly isReady = computed(
+    () => Boolean(this.settingsQuery.data()) && Boolean(this.shopsQuery.data()),
+  );
   protected readonly isSaving = computed(() => this.saveMutation.isPending());
 
   protected readonly effectiveColors = computed(() =>
@@ -147,18 +183,46 @@ export class ShopSettings {
       return;
     }
 
-    const payload = buildShopSettingsPayload(this.formModel(), this.savedData());
-    const queryKey = SHOP_QUERY_KEYS.settings(shopId);
+    const current = this.formModel();
+    const saved = this.savedData();
+    const settingsPayload = buildShopSettingsPayload(current, saved);
+    const variables: ShopSettingsSaveVariables = {
+      shopId,
+      settingsPayload: Object.keys(settingsPayload).length > 0 ? settingsPayload : null,
+      logoPayload: buildShopLogoPayload(current, saved),
+    };
+    if (!variables.settingsPayload && !variables.logoPayload) {
+      return;
+    }
 
-    this.saveMutation.mutate(
-      { shopId, payload },
-      {
-        onSuccess: (response) => {
-          this.queryClient.setQueryData(queryKey, response);
-          this.toasterService.success(SHOP_SETTINGS_TEXTS.SAVE_SUCCESS_TITLE);
-          void this.queryClient.invalidateQueries({ queryKey });
-        },
-      },
-    );
+    this.saveMutation.mutate(variables, {
+      onSuccess: (result) => this.onSaved(shopId, result),
+      onError: (_error, sent) => this.onSaveFailed(sent),
+    });
+  }
+
+  private onSaved(shopId: string, { settings, shop }: ShopSettingsSaveResult): void {
+    if (settings) {
+      const queryKey = SHOP_QUERY_KEYS.settings(shopId);
+      this.queryClient.setQueryData(queryKey, settings);
+      void this.queryClient.invalidateQueries({ queryKey });
+    }
+    if (shop) {
+      this.queryClient.setQueryData<ShopApiItem[]>(SHOPS_QUERY_KEYS.all, (list) =>
+        replaceShopInList(list, shop),
+      );
+      void this.queryClient.invalidateQueries({ queryKey: SHOPS_QUERY_KEYS.scope });
+    }
+    this.toasterService.success(SHOP_SETTINGS_TEXTS.SAVE_SUCCESS_TITLE);
+  }
+
+  /** A part may have been saved before the failure; refetching keeps the caches honest. */
+  private onSaveFailed({ shopId, settingsPayload, logoPayload }: ShopSettingsSaveVariables): void {
+    if (settingsPayload) {
+      void this.queryClient.invalidateQueries({ queryKey: SHOP_QUERY_KEYS.settings(shopId) });
+    }
+    if (logoPayload) {
+      void this.queryClient.invalidateQueries({ queryKey: SHOPS_QUERY_KEYS.scope });
+    }
   }
 }

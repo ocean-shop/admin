@@ -12,5 +12,4 @@ export type ShopSettingsApiResponse = Partial<Record<keyof ShopFeatureFlags, boo
 /** Partial update: only the sent fields change. */
 export type ShopSettingsUpdatePayload = Partial<ShopFeatureFlags> & {
   colorScheme?: ShopColorSchemePatch;
-  logo?: string;
 };

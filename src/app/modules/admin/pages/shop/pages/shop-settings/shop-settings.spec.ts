@@ -1,10 +1,16 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { QueryClient } from '@tanstack/angular-query-experimental';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { ToasterService } from '@core/services/toaster/toaster.service';
 import { flushQueries } from '@testing/flush-async';
 import { provideTestQueryClient } from '@testing/query-client-test.provider';
+import { SHOP_QUERY_KEYS } from '../../constants/shop-query-keys.constants';
+import { SHOPS_ALL_PAGE_SIZE } from '../../../shops/constants/shops.constants';
+import { SHOPS_QUERY_KEYS } from '../../../shops/constants/shops-query-keys.constants';
+import { ShopApiItem } from '../../../shops/models/shop.model';
+import { ShopsService } from '../../../shops/services/shops/shops.service';
 import {
   SHOP_FEATURE_OPTIONS,
   SHOP_DEFAULT_COLOR_SCHEME,
@@ -36,6 +42,10 @@ describe('ShopSettings', () => {
     getShopSettings: ReturnType<typeof vi.fn>;
     updateShopSettings: ReturnType<typeof vi.fn>;
   };
+  let mockShopsService: {
+    getAllShops: ReturnType<typeof vi.fn>;
+    updateShop: ReturnType<typeof vi.fn>;
+  };
   let mockToaster: { success: ReturnType<typeof vi.fn> };
 
   const setup = async (shopId: string | null = 'shop-1') => {
@@ -48,6 +58,7 @@ describe('ShopSettings', () => {
         provideRouter([]),
         ...provideTestQueryClient(),
         { provide: ShopSettingsService, useValue: mockService },
+        { provide: ShopsService, useValue: mockShopsService },
         { provide: ToasterService, useValue: mockToaster },
         {
           provide: ActivatedRoute,
@@ -83,6 +94,10 @@ describe('ShopSettings', () => {
       getShopSettings: vi.fn(() => of(buildResponse())),
       updateShopSettings: vi.fn(),
     };
+    mockShopsService = {
+      getAllShops: vi.fn(() => of([{ id: 'shop-1', name: 'Ocean', logo: null }] as ShopApiItem[])),
+      updateShop: vi.fn(),
+    };
     mockToaster = { success: vi.fn() };
   });
 
@@ -101,6 +116,26 @@ describe('ShopSettings', () => {
 
     expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOAD_ERROR_MESSAGE);
     expect(element.querySelector('app-action-bar')).toBeNull();
+  });
+
+  it('shows the error message when loading the shops fails', async () => {
+    mockShopsService.getAllShops.mockReturnValue(throwError(() => new Error('fail')));
+    await setup();
+
+    expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOAD_ERROR_MESSAGE);
+    expect(element.querySelector('app-action-bar')).toBeNull();
+  });
+
+  it('loads every shop to read the logo', async () => {
+    await setup();
+
+    expect(mockShopsService.getAllShops).toHaveBeenCalledWith(SHOPS_ALL_PAGE_SIZE);
+  });
+
+  it('does not load the shops without a shop id', async () => {
+    await setup(null);
+
+    expect(mockShopsService.getAllShops).not.toHaveBeenCalled();
   });
 
   it('loads the settings into the form in a clean state', async () => {
@@ -215,18 +250,55 @@ describe('ShopSettings', () => {
       expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.clean);
     });
 
-    it('shows the current logo from the query', async () => {
-      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logo: SAVED_LOGO })));
+    const withShopLogo = (logo: string | null): void => {
+      mockShopsService.getAllShops.mockReturnValue(
+        of([
+          { id: 'shop-0', logo: 'https://cdn.test/other.png' },
+          { id: 'shop-1', logo },
+        ] as ShopApiItem[]),
+      );
+    };
+
+    it('shows the current logo of the shop from the shops list', async () => {
+      withShopLogo(SAVED_LOGO);
       await setup();
 
       expect(preview()?.getAttribute('src')).toBe(SAVED_LOGO);
       expect(element.textContent).not.toContain(SHOP_SETTINGS_TEXTS.LOGO_EMPTY_MESSAGE);
       expect(removeButton()).toBeNull();
+      expect(component.formModel().logo).toBe(SAVED_LOGO);
       expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.clean);
     });
 
-    it('makes the page dirty when a logo is picked and previews it', async () => {
+    it('prefers the shop logo over the settings logo', async () => {
+      withShopLogo(SAVED_LOGO);
+      mockService.getShopSettings.mockReturnValue(
+        of(buildResponse({ logo: 'https://cdn.test/legacy.png' })),
+      );
+      await setup();
+
+      expect(preview()?.getAttribute('src')).toBe(SAVED_LOGO);
+    });
+
+    it('falls back to the settings logo when the shop has none', async () => {
+      withShopLogo(null);
       mockService.getShopSettings.mockReturnValue(of(buildResponse({ logo: SAVED_LOGO })));
+      await setup();
+
+      expect(preview()?.getAttribute('src')).toBe(SAVED_LOGO);
+      expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.clean);
+    });
+
+    it('shows the empty hint when the shop is not in the list', async () => {
+      mockShopsService.getAllShops.mockReturnValue(of([{ id: 'shop-9', logo: SAVED_LOGO }]));
+      await setup();
+
+      expect(preview()).toBeNull();
+      expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOGO_EMPTY_MESSAGE);
+    });
+
+    it('makes the page dirty when a logo is picked and previews it', async () => {
+      withShopLogo(SAVED_LOGO);
       await setup();
 
       await pick();
@@ -238,7 +310,7 @@ describe('ShopSettings', () => {
     });
 
     it('drops the pending pick on remove and returns to the saved logo', async () => {
-      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logo: SAVED_LOGO })));
+      withShopLogo(SAVED_LOGO);
       await setup();
       await pick();
 
@@ -262,29 +334,50 @@ describe('ShopSettings', () => {
       expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.clean);
     });
 
-    it('saves the picked logo and shows it as saved afterwards', async () => {
-      const saved = buildResponse({ logo: PICKED_LOGO });
-      mockService.updateShopSettings.mockReturnValue(of(saved));
+    it('saves a picked logo through the shop only and shows the server URL afterwards', async () => {
+      const savedShop: ShopApiItem = { id: 'shop-1', name: 'Ocean', logo: SAVED_LOGO };
+      mockShopsService.updateShop.mockReturnValue(of(savedShop));
       await setup();
       await pick();
-      mockService.getShopSettings.mockReturnValue(of(saved));
+      mockShopsService.getAllShops.mockReturnValue(of([savedShop]));
 
       buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).click();
       await flushQueries(fixture);
 
-      expect(mockService.updateShopSettings).toHaveBeenCalledWith('shop-1', {
-        logo: PICKED_LOGO,
-      });
+      expect(mockShopsService.updateShop).toHaveBeenCalledTimes(1);
+      expect(mockShopsService.updateShop).toHaveBeenCalledWith('shop-1', { logo: PICKED_LOGO });
+      expect(mockService.updateShopSettings).not.toHaveBeenCalled();
+      expect(mockToaster.success).toHaveBeenCalledTimes(1);
       expect(mockToaster.success).toHaveBeenCalledWith(SHOP_SETTINGS_TEXTS.SAVE_SUCCESS_TITLE);
-      expect(preview()?.getAttribute('src')).toBe(PICKED_LOGO);
+      expect(preview()?.getAttribute('src')).toBe(SAVED_LOGO);
       expect(removeButton()).toBeNull();
       expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.clean);
     });
 
-    it('does not send the logo when only another setting changed', async () => {
-      const saved = buildResponse({ logo: SAVED_LOGO, usePhoneLogin: true });
-      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logo: SAVED_LOGO })));
-      mockService.updateShopSettings.mockReturnValue(of(saved));
+    it('updates the shops cache and refreshes the shops queries after saving the logo', async () => {
+      mockShopsService.updateShop.mockReturnValue(
+        of({ id: 'shop-1', name: 'Ocean', logo: SAVED_LOGO } as ShopApiItem),
+      );
+      await setup();
+      const queryClient = TestBed.inject(QueryClient);
+      const setQueryData = vi.spyOn(queryClient, 'setQueryData');
+      const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
+      await pick();
+
+      buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).click();
+      await flushQueries(fixture);
+
+      expect(setQueryData.mock.calls.some(([key]) => key === SHOPS_QUERY_KEYS.all)).toBe(true);
+      expect(
+        invalidateQueries.mock.calls.some(
+          ([filters]) => filters?.queryKey === SHOPS_QUERY_KEYS.scope,
+        ),
+      ).toBe(true);
+    });
+
+    it('sends only the feature change and no logo when only a setting changed', async () => {
+      withShopLogo(SAVED_LOGO);
+      mockService.updateShopSettings.mockReturnValue(of(buildResponse({ usePhoneLogin: true })));
       await setup();
 
       (element.querySelector('#shop-feature-usePhoneLogin') as HTMLInputElement).click();
@@ -292,10 +385,114 @@ describe('ShopSettings', () => {
       buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).click();
       await flushQueries(fixture);
 
+      expect(mockService.updateShopSettings).toHaveBeenCalledTimes(1);
       expect(mockService.updateShopSettings).toHaveBeenCalledWith('shop-1', {
         usePhoneLogin: true,
       });
       expect(mockService.updateShopSettings.mock.calls[0][1]).not.toHaveProperty('logo');
+      expect(mockShopsService.updateShop).not.toHaveBeenCalled();
+      expect(mockToaster.success).toHaveBeenCalledTimes(1);
+    });
+
+    it('saves settings and logo together with a single toast', async () => {
+      const calls: string[] = [];
+      mockService.updateShopSettings.mockImplementation(() => {
+        calls.push('settings');
+        return of(buildResponse({ usePhoneLogin: true }));
+      });
+      mockShopsService.updateShop.mockImplementation(() => {
+        calls.push('shop');
+        return of({ id: 'shop-1', logo: SAVED_LOGO } as ShopApiItem);
+      });
+      await setup();
+
+      (element.querySelector('#shop-feature-usePhoneLogin') as HTMLInputElement).click();
+      await pick();
+      buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).click();
+      await flushQueries(fixture);
+
+      expect(mockService.updateShopSettings).toHaveBeenCalledWith('shop-1', {
+        usePhoneLogin: true,
+      });
+      expect(mockShopsService.updateShop).toHaveBeenCalledWith('shop-1', { logo: PICKED_LOGO });
+      expect(calls).toEqual(['settings', 'shop']);
+      expect(mockToaster.success).toHaveBeenCalledTimes(1);
+      expect(mockToaster.success).toHaveBeenCalledWith(SHOP_SETTINGS_TEXTS.SAVE_SUCCESS_TITLE);
+    });
+
+    it('refreshes the settings cache when settings were saved', async () => {
+      mockService.updateShopSettings.mockReturnValue(of(buildResponse({ usePhoneLogin: true })));
+      await setup();
+      const invalidateQueries = vi.spyOn(TestBed.inject(QueryClient), 'invalidateQueries');
+
+      (element.querySelector('#shop-feature-usePhoneLogin') as HTMLInputElement).click();
+      await fixture.whenStable();
+      buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).click();
+      await flushQueries(fixture);
+
+      const settingsKey = SHOP_QUERY_KEYS.settings('shop-1');
+      expect(
+        invalidateQueries.mock.calls.some(
+          ([filters]) => JSON.stringify(filters?.queryKey) === JSON.stringify(settingsKey),
+        ),
+      ).toBe(true);
+    });
+
+    it('shows no toast and stays dirty when saving the logo fails', async () => {
+      mockShopsService.updateShop.mockReturnValue(throwError(() => new Error('fail')));
+      await setup();
+      await pick();
+
+      buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).click();
+      await flushQueries(fixture);
+
+      expect(mockShopsService.updateShop).toHaveBeenCalledTimes(1);
+      expect(mockToaster.success).not.toHaveBeenCalled();
+      expect(preview()?.getAttribute('src')).toBe(PICKED_LOGO);
+      expect(component.status()).toEqual(SHOP_SETTINGS_STATUS_VIEWS.dirty);
+    });
+
+    it('does not send the logo when the settings save fails', async () => {
+      mockService.updateShopSettings.mockReturnValue(throwError(() => new Error('fail')));
+      await setup();
+
+      (element.querySelector('#shop-feature-usePhoneLogin') as HTMLInputElement).click();
+      await pick();
+      buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).click();
+      await flushQueries(fixture);
+
+      expect(mockShopsService.updateShop).not.toHaveBeenCalled();
+      expect(mockToaster.success).not.toHaveBeenCalled();
+    });
+
+    it('disables the save button while the logo is being saved', async () => {
+      mockShopsService.updateShop.mockReturnValue(new Subject<ShopApiItem>());
+      await setup();
+      await pick();
+
+      buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).click();
+      // whenStable() never resolves while a mutation is pending (PENDING_TASKS)
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(component.isSaving()).toBe(true);
+      expect(component.canSave()).toBe(false);
+      expect(buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).disabled).toBe(true);
+    });
+
+    it('disables the save button while the settings are being saved', async () => {
+      mockService.updateShopSettings.mockReturnValue(new Subject<ShopSettingsApiResponse>());
+      await setup();
+
+      (element.querySelector('#shop-feature-usePhoneLogin') as HTMLInputElement).click();
+      await fixture.whenStable();
+      buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).click();
+      // whenStable() never resolves while a mutation is pending (PENDING_TASKS)
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(component.isSaving()).toBe(true);
+      expect(buttonByText(SHOP_SETTINGS_TEXTS.SAVE_LABEL).disabled).toBe(true);
     });
   });
 

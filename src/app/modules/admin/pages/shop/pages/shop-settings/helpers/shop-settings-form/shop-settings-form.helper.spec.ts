@@ -9,6 +9,7 @@ import {
 import { ShopSettingsFormData } from '../../models/shop-settings-form.model';
 import {
   applyShopSettingsValidators,
+  buildShopLogoPayload,
   buildShopSettingsPayload,
   isColorChanged,
   isDefaultColorScheme,
@@ -63,6 +64,18 @@ describe('shop settings form helper', () => {
       expect(mapShopSettingsToFormData({ logo: null }).logo).toBe('');
       expect(mapShopSettingsToFormData({}).logo).toBe('');
       expect(mapShopSettingsToFormData({ logo: '   ' }).logo).toBe('');
+    });
+
+    it('prefers the shop logo over the settings logo', () => {
+      expect(mapShopSettingsToFormData({ logo: LOGO_DATA_URL }, LOGO_URL).logo).toBe(LOGO_URL);
+      expect(mapShopSettingsToFormData(null, LOGO_URL).logo).toBe(LOGO_URL);
+    });
+
+    it('falls back to the settings logo when the shop logo is empty or missing', () => {
+      expect(mapShopSettingsToFormData({ logo: LOGO_URL }, '').logo).toBe(LOGO_URL);
+      expect(mapShopSettingsToFormData({ logo: LOGO_URL }, undefined).logo).toBe(LOGO_URL);
+      expect(mapShopSettingsToFormData({ logo: LOGO_URL }, '   ').logo).toBe(LOGO_URL);
+      expect(mapShopSettingsToFormData({ logo: null }, '').logo).toBe('');
     });
 
     it('handles a null color scheme', () => {
@@ -171,9 +184,33 @@ describe('shop settings form helper', () => {
   });
 
   describe('buildShopSettingsPayload logo', () => {
+    it('never includes the logo, even when it changed', () => {
+      const payload = buildShopSettingsPayload(
+        buildFormData({ logo: LOGO_DATA_URL }),
+        buildFormData({ logo: LOGO_URL }),
+      );
+
+      expect(payload).toEqual({});
+      expect(payload).not.toHaveProperty('logo');
+    });
+
+    it('keeps flags and colors when the logo changed too', () => {
+      const payload = buildShopSettingsPayload(
+        buildFormData({
+          logo: LOGO_DATA_URL,
+          features: { ...SHOP_DEFAULT_FEATURE_FLAGS, usePhoneLogin: true },
+        }),
+        buildFormData(),
+      );
+
+      expect(payload).toEqual({ usePhoneLogin: true });
+    });
+  });
+
+  describe('buildShopLogoPayload', () => {
     it('sends a newly picked logo', () => {
       expect(
-        buildShopSettingsPayload(
+        buildShopLogoPayload(
           buildFormData({ logo: LOGO_DATA_URL }),
           buildFormData({ logo: LOGO_URL }),
         ),
@@ -181,17 +218,21 @@ describe('shop settings form helper', () => {
     });
 
     it('sends a logo when there was none saved', () => {
-      expect(
-        buildShopSettingsPayload(buildFormData({ logo: LOGO_DATA_URL }), buildFormData()),
-      ).toEqual({ logo: LOGO_DATA_URL });
+      expect(buildShopLogoPayload(buildFormData({ logo: LOGO_DATA_URL }), buildFormData())).toEqual(
+        { logo: LOGO_DATA_URL },
+      );
     });
 
-    it('omits the logo when unchanged or empty', () => {
+    it('is null when the logo is unchanged', () => {
       const same = buildFormData({ logo: LOGO_URL });
-      expect(buildShopSettingsPayload(same, same)).not.toHaveProperty('logo');
+      expect(buildShopLogoPayload(same, same)).toBeNull();
+    });
+
+    it('is null when the logo is empty', () => {
       expect(
-        buildShopSettingsPayload(buildFormData({ logo: '' }), buildFormData({ logo: LOGO_URL })),
-      ).not.toHaveProperty('logo');
+        buildShopLogoPayload(buildFormData({ logo: '' }), buildFormData({ logo: LOGO_URL })),
+      ).toBeNull();
+      expect(buildShopLogoPayload(buildFormData(), buildFormData())).toBeNull();
     });
   });
 

@@ -8,6 +8,7 @@ import {
   SHOP_FEATURE_OPTIONS,
   SHOP_SETTINGS_TEXTS,
 } from '../../constants/shop-settings.constants';
+import { ShopUpdatePayload } from '../../../../../shops/models/shop-payload.model';
 import { ShopColorScheme, ShopColorSchemePatch } from '../../models/shop-color-scheme.model';
 import { ShopFeatureFlags } from '../../models/shop-feature-flags.model';
 import {
@@ -32,6 +33,7 @@ export const applyShopSettingsValidators = (
 /** API → form model; missing or malformed values fall back to the defaults. */
 export const mapShopSettingsToFormData = (
   response: ShopSettingsApiResponse | null | undefined,
+  shopLogo?: string,
 ): ShopSettingsFormData => {
   const features = SHOP_FEATURE_OPTIONS.reduce(
     (flags, { key }) => ({ ...flags, [key]: response?.[key] === true }),
@@ -46,7 +48,7 @@ export const mapShopSettingsToFormData = (
     };
   }, {} as ShopColorScheme);
 
-  return { features, colors, logo: response?.logo?.trim() || '' };
+  return { features, colors, logo: shopLogo?.trim() || response?.logo?.trim() || '' };
 };
 
 /** Typed colors with invalid entries replaced by `fallback` (the saved palette). */
@@ -114,12 +116,15 @@ export const buildShopSettingsPayload = (
     payload.colorScheme = colorScheme;
   }
 
-  if (current.logo && current.logo !== saved.logo) {
-    payload.logo = current.logo;
-  }
-
   return payload;
 };
+
+/** The shop PATCH body for a newly picked logo, or `null` when there is nothing to send. */
+export const buildShopLogoPayload = (
+  current: ShopSettingsFormData,
+  saved: ShopSettingsFormData,
+): ShopUpdatePayload | null =>
+  current.logo && current.logo !== saved.logo ? { logo: current.logo } : null;
 
 export const resolveShopSettingsStatus = (
   isInvalid: boolean,
