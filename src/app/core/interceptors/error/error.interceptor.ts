@@ -1,7 +1,13 @@
-import { HttpErrorResponse, HttpInterceptorFn, HttpStatusCode } from '@angular/common/http';
+import {
+  HttpErrorResponse,
+  HttpEvent,
+  HttpInterceptorFn,
+  HttpRequest,
+  HttpStatusCode,
+} from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, switchMap, throwError } from 'rxjs';
+import { catchError, Observable, of, switchMap, throwError } from 'rxjs';
 import {
   HTTP_ERROR_LOG_MESSAGES,
   HTTP_ERROR_LOG_SCOPE,
@@ -22,56 +28,65 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const toasterService = inject(ToasterService);
   const authService = inject(AuthService);
   const router = inject(Router);
-  const alreadyRetried = req.context.get(RETRIED_AFTER_REFRESH);
 
-  return next(req).pipe(
-    catchError((error: HttpErrorResponse) => {
-      logDebug(HTTP_ERROR_LOG_SCOPE, HTTP_ERROR_LOG_MESSAGES.REQUEST_FAILED, {
-        status: error.status,
-        url: req.url,
-        alreadyRetried,
-      });
+  const send = (request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> => {
+    const alreadyRetried = request.context.get(RETRIED_AFTER_REFRESH);
 
-      // Only our own API may trigger a refresh: a 401 from a third party says nothing about our session.
-      const shouldRefreshSession =
-        error.status === HttpStatusCode.Unauthorized &&
-        isApiUrl(req.url) &&
-        !isAuthApiUrl(req.url) &&
-        !alreadyRetried;
+    return next(request).pipe(
+      catchError((error: HttpErrorResponse) => {
+        logDebug(HTTP_ERROR_LOG_SCOPE, HTTP_ERROR_LOG_MESSAGES.REQUEST_FAILED, {
+          status: error.status,
+          url: request.url,
+          alreadyRetried,
+        });
 
-      if (shouldRefreshSession) {
-        return authService.refreshToken().pipe(
-          switchMap((response) => {
-            if (!response?.accessToken) {
-              logDebug(HTTP_ERROR_LOG_SCOPE, HTTP_ERROR_LOG_MESSAGES.MISSING_ACCESS_TOKEN);
-              return throwError(() => new Error(HTTP_ERROR_LOG_MESSAGES.MISSING_ACCESS_TOKEN));
-            }
+        // Only our own API may trigger a refresh: a 401 from a third party says nothing about our session.
+        const shouldRefreshSession =
+          error.status === HttpStatusCode.Unauthorized &&
+          isApiUrl(request.url) &&
+          !isAuthApiUrl(request.url) &&
+          !alreadyRetried;
 
-            return next(
-              req.clone({
-                setHeaders: { Authorization: `Bearer ${response.accessToken}` },
-                context: req.context.set(RETRIED_AFTER_REFRESH, true),
-              }),
-            );
-          }),
-          catchError((refreshError) => {
-            authService.clearSession();
-            router.navigate([APP_ROUTES.LOGIN]);
-            return throwError(() => refreshError);
-          }),
-        );
-      }
+        if (shouldRefreshSession) {
+          return authService.refreshToken().pipe(
+            switchMap((response) => {
+              if (!response?.accessToken) {
+                logDebug(HTTP_ERROR_LOG_SCOPE, HTTP_ERROR_LOG_MESSAGES.MISSING_ACCESS_TOKEN);
+                return throwError(() => new Error(HTTP_ERROR_LOG_MESSAGES.MISSING_ACCESS_TOKEN));
+              }
 
-      if (isHttpErrorStatus(error.status) && !isAuthTokenLifecycleUrl(req.url)) {
-        const { title, message } = buildHttpErrorToast(error);
-        toasterService.danger(title, message);
-      }
+              return of(response.accessToken);
+            }),
+            // Only a failed refresh ends the session; a failure of the retried request does not.
+            catchError((refreshError) => {
+              authService.clearSession();
+              router.navigate([APP_ROUTES.LOGIN]);
+              return throwError(() => refreshError);
+            }),
+            switchMap((accessToken) =>
+              send(
+                request.clone({
+                  setHeaders: { Authorization: `Bearer ${accessToken}` },
+                  context: request.context.set(RETRIED_AFTER_REFRESH, true),
+                }),
+              ),
+            ),
+          );
+        }
 
-      if (error.status === HttpStatusCode.Forbidden) {
-        router.navigate([APP_ROUTES.NOT_PERMISSION]);
-      }
+        if (isHttpErrorStatus(error.status) && !isAuthTokenLifecycleUrl(request.url)) {
+          const { title, message } = buildHttpErrorToast(error);
+          toasterService.danger(title, message);
+        }
 
-      return throwError(() => error);
-    }),
-  );
+        if (error.status === HttpStatusCode.Forbidden) {
+          router.navigate([APP_ROUTES.NOT_PERMISSION]);
+        }
+
+        return throwError(() => error);
+      }),
+    );
+  };
+
+  return send(req);
 };

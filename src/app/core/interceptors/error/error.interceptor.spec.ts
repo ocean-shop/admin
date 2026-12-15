@@ -82,6 +82,73 @@ describe('errorInterceptor', () => {
 
     httpMock.expectNone(`${API_URL}/user/auth/refresh`);
     expect(errorHandler).toHaveBeenCalledTimes(1);
+    expect(authService.getAccessToken()).toBe('fresh-token');
+  });
+
+  it('keeps the session and shows a toast when the retried request fails with 500', () => {
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    authService.handleAuthSuccess(buildAuthSession('expired-token'));
+    const errorHandler = vi.fn();
+
+    http.get(`${API_URL}/catalog/categories`).subscribe({ error: errorHandler });
+
+    httpMock
+      .expectOne(`${API_URL}/catalog/categories`)
+      .flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
+    httpMock.expectOne(`${API_URL}/user/auth/refresh`).flush(buildAuthSession('fresh-token'));
+    httpMock
+      .expectOne(`${API_URL}/catalog/categories`)
+      .flush({ message: 'Boom' }, { status: 500, statusText: 'Server Error' });
+
+    expect(authService.getAccessToken()).toBe('fresh-token');
+    expect(navigateSpy).not.toHaveBeenCalledWith([APP_ROUTES.LOGIN]);
+    expect(toasterService.danger).toHaveBeenCalledWith(
+      `${HTTP_ERROR_TEXTS.ERROR_TITLE_PREFIX} 500`,
+      'Boom',
+    );
+    expect(errorHandler).toHaveBeenCalledTimes(1);
+    expect(errorHandler.mock.calls[0][0].status).toBe(500);
+  });
+
+  it('keeps the session and redirects to not-permission when the retried request gets 403', () => {
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    authService.handleAuthSuccess(buildAuthSession('expired-token'));
+    const errorHandler = vi.fn();
+
+    http.get(`${API_URL}/catalog/categories`).subscribe({ error: errorHandler });
+
+    httpMock
+      .expectOne(`${API_URL}/catalog/categories`)
+      .flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
+    httpMock.expectOne(`${API_URL}/user/auth/refresh`).flush(buildAuthSession('fresh-token'));
+    httpMock
+      .expectOne(`${API_URL}/catalog/categories`)
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+
+    expect(authService.getAccessToken()).toBe('fresh-token');
+    expect(navigateSpy).toHaveBeenCalledWith([APP_ROUTES.NOT_PERMISSION]);
+    expect(navigateSpy).not.toHaveBeenCalledWith([APP_ROUTES.LOGIN]);
+    expect(errorHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears the session and does not retry when the refresh request fails', () => {
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    authService.handleAuthSuccess(buildAuthSession('expired-token'));
+    const errorHandler = vi.fn();
+
+    http.get(`${API_URL}/catalog/categories`).subscribe({ error: errorHandler });
+
+    httpMock
+      .expectOne(`${API_URL}/catalog/categories`)
+      .flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
+    httpMock
+      .expectOne(`${API_URL}/user/auth/refresh`)
+      .flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
+
+    httpMock.expectNone(`${API_URL}/catalog/categories`);
+    expect(authService.getAccessToken()).toBeNull();
+    expect(navigateSpy).toHaveBeenCalledWith([APP_ROUTES.LOGIN]);
+    expect(errorHandler).toHaveBeenCalledTimes(1);
   });
 
   it('clears session and redirects when refresh response misses access token', () => {

@@ -130,3 +130,30 @@ test.describe('Shop settings (logo)', () => {
     await capture('logo-invalid-file-ignored');
   });
 });
+
+test.describe('Shop settings (session)', () => {
+  test('an expired token whose retry fails keeps the admin on the page', async ({
+    page,
+    api,
+    capture,
+    allowConsoleErrors,
+  }) => {
+    allowConsoleErrors(/status of 401/, /status of 500/);
+    mockShopSettings(api);
+    api.get('/catalog/shops', { body: [] });
+    let settingsCalls = 0;
+    api.get('/settings/shops/:shopId', () => {
+      settingsCalls += 1;
+      return settingsCalls === 1
+        ? { status: 401, body: { message: 'Unauthorized' } }
+        : { status: 500, body: { message: 'Server error' } };
+    });
+
+    await page.goto(SETTINGS_URL);
+
+    await expect(page.getByText(SHOP_SETTINGS_TEXTS.LOAD_ERROR_MESSAGE)).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${SETTINGS_URL}$`));
+    expect(api.callsTo('/user/auth/refresh', 'POST').length).toBeGreaterThan(0);
+    await capture('settings-retry-failed-stays-signed-in');
+  });
+});
