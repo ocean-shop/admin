@@ -35,7 +35,7 @@ test.describe('Shop settings (logo)', () => {
   });
 
   test('shows an empty hint when the shop has no logo', async ({ page, api, capture }) => {
-    mockShopSettings(api, { logo: null });
+    mockShopSettings(api, { logoUrl: null });
     await page.goto(SETTINGS_URL);
 
     await expect(page.getByText(SHOP_SETTINGS_TEXTS.LOGO_TITLE, { exact: true })).toBeVisible();
@@ -49,7 +49,7 @@ test.describe('Shop settings (logo)', () => {
   });
 
   test('shows the current logo of the shop', async ({ page, api, capture }) => {
-    mockShopSettings(api, { logo: SAVED_LOGO });
+    mockShopSettings(api, { logoUrl: SAVED_LOGO });
     await page.goto(SETTINGS_URL);
 
     const preview = page.getByRole('img', { name: SHOP_SETTINGS_TEXTS.LOGO_PREVIEW_ALT });
@@ -63,7 +63,7 @@ test.describe('Shop settings (logo)', () => {
   });
 
   test('a picked logo makes the page dirty and is sent on save', async ({ page, api, capture }) => {
-    mockShopSettings(api, { logo: null });
+    mockShopSettings(api, { logoUrl: null });
     await page.goto(SETTINGS_URL);
     await expect(page.getByText(SHOP_SETTINGS_TEXTS.LOGO_EMPTY_MESSAGE)).toBeVisible();
 
@@ -89,7 +89,7 @@ test.describe('Shop settings (logo)', () => {
   });
 
   test('the remove button drops the picked logo', async ({ page, api }) => {
-    mockShopSettings(api, { logo: SAVED_LOGO });
+    mockShopSettings(api, { logoUrl: SAVED_LOGO });
     await page.goto(SETTINGS_URL);
     await pickLogo(page, pngFile);
     const preview = page.getByRole('img', { name: SHOP_SETTINGS_TEXTS.LOGO_PREVIEW_ALT });
@@ -103,7 +103,7 @@ test.describe('Shop settings (logo)', () => {
   });
 
   test('discarding the changes drops the picked logo', async ({ page, api }) => {
-    mockShopSettings(api, { logo: null });
+    mockShopSettings(api, { logoUrl: null });
     await page.goto(SETTINGS_URL);
     await pickLogo(page, pngFile);
     await expect(page.getByText(SHOP_SETTINGS_STATUS_VIEWS.dirty.message)).toBeVisible();
@@ -115,7 +115,7 @@ test.describe('Shop settings (logo)', () => {
   });
 
   test('a non-image file is ignored', async ({ page, api, capture }) => {
-    mockShopSettings(api, { logo: null });
+    mockShopSettings(api, { logoUrl: null });
     await page.goto(SETTINGS_URL);
     await expect(page.getByText(SHOP_SETTINGS_TEXTS.LOGO_EMPTY_MESSAGE)).toBeVisible();
 

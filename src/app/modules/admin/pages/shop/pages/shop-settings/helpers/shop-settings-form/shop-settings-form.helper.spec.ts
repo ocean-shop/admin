@@ -59,10 +59,10 @@ describe('shop settings form helper', () => {
     });
 
     it('maps the logo, trimming it and falling back to an empty string', () => {
-      expect(mapShopSettingsToFormData({ logo: `  ${LOGO_URL} ` }).logo).toBe(LOGO_URL);
-      expect(mapShopSettingsToFormData({ logo: null }).logo).toBe('');
+      expect(mapShopSettingsToFormData({ logoUrl: `  ${LOGO_URL} ` }).logo).toBe(LOGO_URL);
+      expect(mapShopSettingsToFormData({ logoUrl: null }).logo).toBe('');
       expect(mapShopSettingsToFormData({}).logo).toBe('');
-      expect(mapShopSettingsToFormData({ logo: '   ' }).logo).toBe('');
+      expect(mapShopSettingsToFormData({ logoUrl: '   ' }).logo).toBe('');
     });
 
     it('handles a null color scheme', () => {

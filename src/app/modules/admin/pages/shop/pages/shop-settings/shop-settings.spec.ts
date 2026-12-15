@@ -216,7 +216,7 @@ describe('ShopSettings', () => {
     });
 
     it('shows the current logo from the query', async () => {
-      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logo: SAVED_LOGO })));
+      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logoUrl: SAVED_LOGO })));
       await setup();
 
       expect(preview()?.getAttribute('src')).toBe(SAVED_LOGO);
@@ -226,7 +226,7 @@ describe('ShopSettings', () => {
     });
 
     it('makes the page dirty when a logo is picked and previews it', async () => {
-      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logo: SAVED_LOGO })));
+      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logoUrl: SAVED_LOGO })));
       await setup();
 
       await pick();
@@ -238,7 +238,7 @@ describe('ShopSettings', () => {
     });
 
     it('drops the pending pick on remove and returns to the saved logo', async () => {
-      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logo: SAVED_LOGO })));
+      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logoUrl: SAVED_LOGO })));
       await setup();
       await pick();
 
@@ -263,7 +263,7 @@ describe('ShopSettings', () => {
     });
 
     it('saves the picked logo and shows it as saved afterwards', async () => {
-      const saved = buildResponse({ logo: PICKED_LOGO });
+      const saved = buildResponse({ logoUrl: PICKED_LOGO });
       mockService.updateShopSettings.mockReturnValue(of(saved));
       await setup();
       await pick();
@@ -282,8 +282,8 @@ describe('ShopSettings', () => {
     });
 
     it('does not send the logo when only another setting changed', async () => {
-      const saved = buildResponse({ logo: SAVED_LOGO, usePhoneLogin: true });
-      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logo: SAVED_LOGO })));
+      const saved = buildResponse({ logoUrl: SAVED_LOGO, usePhoneLogin: true });
+      mockService.getShopSettings.mockReturnValue(of(buildResponse({ logoUrl: SAVED_LOGO })));
       mockService.updateShopSettings.mockReturnValue(of(saved));
       await setup();
 
