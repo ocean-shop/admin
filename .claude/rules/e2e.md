@@ -1,7 +1,7 @@
 ---
 paths:
-  - "e2e/**/*.ts"
-  - "playwright.config.ts"
+  - 'e2e/**/*.ts'
+  - 'playwright.config.ts'
 ---
 
 # Browser (e2e) testing rules — Playwright
@@ -23,7 +23,7 @@ e2e/
 
 - Import `test` and `expect` from `../fixtures/test`, never from `@playwright/test`.
 - The fixture signs in as `SUPER_ADMIN` by default (silent refresh mocked). Use `test.use({ user: SHOP_ADMIN })` for a regular admin and `test.use({ user: null })` for a guest.
-- **Mock every request the page makes** with `api.get/post/put/patch/delete(path, reply)`; paths are relative to API_URL and may contain `:params`. A request without a mock answers 501 and fails the test with its method and path, so the error tells you what to add. The layout's own requests (notifications, logout) are mocked by default.
+- **Mock every request the page makes** with `api.get/post/put/patch/delete(path, reply)`; paths are relative to API_URL and may contain `:params`. A request without a mock answers 501 and fails the test with its method and path, so the error tells you what to add. The layout's own requests (notifications, the signed-in admin's profile `GET /user/admins/:id`, logout) are mocked by default.
 - Mock shapes follow the API models in `src/**/models/*api*.model.ts`. Put reusable builders and sample data in `e2e/mocks/<feature>.mock.ts` (see `shops.mock.ts`).
 - A reply is `{ status?, body?, delayMs? }` or a function of `{ params, query, body, request }`; register a later mock to override an earlier one. Assert what the UI sent with `api.callsTo(path, method)`.
 - Find elements as the user does: `getByRole`, `getByLabel`, `getByText` with texts from the `*_TEXTS` constants (import them from `src/…/constants`). No CSS/class selectors, no `waitForTimeout`: use web-first assertions (`await expect(locator).toBeVisible()`).

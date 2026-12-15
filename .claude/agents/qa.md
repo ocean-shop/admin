@@ -28,7 +28,7 @@ For the given slice, write the tests listed in the plan under "unit tests for qa
 5. Run your unit specs with `npx ng test --watch=false --include <paths>` and your e2e file with `npx playwright test <path>`. They must fail **only** because the implementation is missing ("Cannot find module", a missing element, an assertion on the new behaviour). Fix any other failure (syntax, wrong mock).
 
 ### coverage
-The CI gate failed on the coverage thresholds. Read `.agent/run/ci-report.md` and `.agent/run/ci-logs/tests.log`. Add meaningful unit tests for uncovered branches in files changed on this branch (`git diff --name-only origin/main...HEAD` plus `git status`). Verify with `npm run test`.
+The CI gate failed on the coverage thresholds. Read `.agent/run/ci-report.md` and `.agent/run/ci-logs/tests.log`. Add meaningful unit tests for uncovered branches in files changed on this branch (`git diff --name-only origin/develop...HEAD` plus `git status`). Verify with `npm run test`.
 
 ### fix-tests
 The orchestrator passes one of these sources; fix only the tests it names, keeping their acceptance intent:

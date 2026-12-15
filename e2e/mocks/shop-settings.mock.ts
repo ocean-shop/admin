@@ -1,6 +1,11 @@
+import { Page } from '@playwright/test';
 import { ApiMock } from '../fixtures/api-mock';
+import { E2E_LOGO_PNG_BASE64 } from './shops.mock';
 
 export const E2E_SETTINGS_SHOP_ID = 'shop-ocean';
+
+/** Host of saved logos (the backend returns CDN URLs). Served locally by `mockLogoCdn`. */
+export const E2E_LOGO_CDN_ORIGIN = 'https://cdn.test';
 
 /** GET/PATCH /settings/shops/:shopId body; `logo` is the current logo (data URL / URL) or null. */
 export const buildShopSettingsResponse = (overrides: object = {}): object => ({
@@ -17,12 +22,25 @@ export const buildShopSettingsResponse = (overrides: object = {}): object => ({
   ...overrides,
 });
 
-/** GET /settings/shops/:shopId. */
-export const mockShopSettings = (api: ApiMock, overrides: object = {}): ApiMock =>
-  api.get('/settings/shops/:shopId', { body: buildShopSettingsResponse(overrides) });
+/**
+ * GET + PATCH /settings/shops/:shopId backed by one in-memory record, like the real backend:
+ * PATCH applies the sent fields and echoes the result, so the refetch after a save sees them.
+ */
+export const mockShopSettings = (api: ApiMock, overrides: object = {}): ApiMock => {
+  let settings = buildShopSettingsResponse(overrides);
+  return api
+    .get('/settings/shops/:shopId', () => ({ body: settings }))
+    .patch('/settings/shops/:shopId', ({ body }) => {
+      settings = { ...settings, ...(body as object) };
+      return { body: settings };
+    });
+};
 
-/** PATCH /settings/shops/:shopId: echoes the settings with the sent `logo` applied. */
-export const mockShopSettingsUpdate = (api: ApiMock): ApiMock =>
-  api.patch('/settings/shops/:shopId', ({ body }) => ({
-    body: buildShopSettingsResponse(body as object),
-  }));
+/** Answers every image request to `E2E_LOGO_CDN_ORIGIN` with a 1x1 PNG. */
+export const mockLogoCdn = (page: Page): Promise<void> =>
+  page.route(`${E2E_LOGO_CDN_ORIGIN}/**`, (route) =>
+    route.fulfill({
+      contentType: 'image/png',
+      body: Buffer.from(E2E_LOGO_PNG_BASE64, 'base64'),
+    }),
+  );

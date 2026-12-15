@@ -166,9 +166,11 @@ describe('ShopsFormModal', () => {
       }) as unknown as FileList;
       const input = fileInput();
       Object.defineProperty(input, 'files', { value: fileList, configurable: true });
+      const handler = vi.spyOn(component as any, 'onLogoSelected');
       input.dispatchEvent(new Event('change'));
-      // let the async FileReader settle
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      // wait for the async FileReader inside the handler, not a fixed delay (flaky under load)
+      await handler.mock.results.at(-1)?.value;
+      handler.mockRestore();
       await fixture.whenStable();
       fixture.detectChanges();
     };
