@@ -114,8 +114,9 @@ export const buildShopSettingsPayload = (
     payload.colorScheme = colorScheme;
   }
 
-  if (current.logo && current.logo !== saved.logo) {
-    payload.logo = current.logo;
+  // '' means "no logo": `null` makes the API drop it, so the storefront shows its default.
+  if (current.logo !== saved.logo) {
+    payload.logo = current.logo || null;
   }
 
   return payload;

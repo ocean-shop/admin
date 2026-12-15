@@ -133,7 +133,11 @@ export class ShopSettings {
     this.formModel.update((data) => ({ ...data, logo: dataUrl }));
   }
 
-  protected onLogoRemoved(): void {
+  protected onLogoDeleted(): void {
+    this.formModel.update((data) => ({ ...data, logo: '' }));
+  }
+
+  protected onLogoRestored(): void {
     this.formModel.update((data) => ({ ...data, logo: this.savedData().logo }));
   }
 

@@ -8,26 +8,51 @@
     [attr.aria-label]="textData.LOGO_TITLE"
     (change)="onFileSelected($event)"
   />
-  <button type="button" class="shop-logo-dropzone" (click)="logoInput.click()">
-    <span class="shop-logo-dropzone-icon" aria-hidden="true">
-      <span class="material-symbols-outlined">{{ icons.LOGO_UPLOAD }}</span>
-    </span>
-    <span class="shop-logo-dropzone-text">{{ textData.LOGO_PICK_LABEL }}</span>
-  </button>
-  <p class="shop-logo-hint">{{ textData.LOGO_HINT }}</p>
-  <div class="shop-logo-preview-row">
+
+  <div class="shop-logo-thumb" [class.shop-logo-thumb-empty]="!logo()">
     @if (logo(); as preview) {
     <img class="shop-logo-preview" [src]="preview" [alt]="textData.LOGO_PREVIEW_ALT" />
     } @else {
-    <p class="shop-logo-empty">{{ textData.LOGO_EMPTY_MESSAGE }}</p>
-    } @if (canRemove()) {
+    <span class="material-symbols-outlined" aria-hidden="true">{{ icons.LOGO_PLACEHOLDER }}</span>
+    }
+  </div>
+
+  <div class="shop-logo-info">
+    <p class="shop-logo-state" [class.shop-logo-state-pending]="isChanged()">
+      {{ stateMessage() }}
+    </p>
+    <p class="shop-logo-hint">{{ textData.LOGO_HINT }}</p>
+  </div>
+
+  <div class="shop-logo-actions">
+    <app-button
+      variant="outline"
+      size="sm"
+      [label]="uploadLabel()"
+      [icon]="icons.LOGO_UPLOAD"
+      [iconLeading]="true"
+      [fullWidth]="false"
+      (click)="logoInput.click()"
+    />
+    @if (logo()) {
+    <app-button
+      variant="ghost"
+      size="sm"
+      [label]="textData.LOGO_DELETE_LABEL"
+      [icon]="icons.LOGO_DELETE"
+      [iconLeading]="true"
+      [fullWidth]="false"
+      (click)="onDelete()"
+    />
+    } @if (isChanged()) {
     <button
       type="button"
-      class="shop-logo-remove"
-      [attr.aria-label]="textData.LOGO_REMOVE_LABEL"
-      (click)="onRemove()"
+      class="shop-logo-restore"
+      [attr.aria-label]="textData.LOGO_RESTORE_LABEL"
+      [title]="textData.LOGO_RESTORE_LABEL"
+      (click)="onRestore()"
     >
-      <span class="material-symbols-outlined" aria-hidden="true">{{ icons.LOGO_REMOVE }}</span>
+      <span class="material-symbols-outlined" aria-hidden="true">{{ icons.LOGO_RESTORE }}</span>
     </button>
     }
   </div>
