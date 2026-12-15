@@ -31,13 +31,16 @@ jobs:
       issues: write
       id-token: write
     env:
-      AGENT_BASE_REF: origin/main
+      AGENT_BASE_REF: origin/develop
+      AGENT_BASE_BRANCH: develop
       IS_PIPELINE: ${{ github.event_name == 'issues' }}
       NG_CLI_ANALYTICS: 'false'
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          # Pipeline runs start from develop; fix mode keeps the default (the action checks out the PR branch).
+          ref: ${{ github.event_name == 'issues' && 'develop' || '' }}
 
       - uses: actions/setup-node@v4
         with:
@@ -69,6 +72,7 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           label_trigger: agent
+          base_branch: develop
           track_progress: true
           settings: .claude/agent/ci-settings.json
           prompt: |

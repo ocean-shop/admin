@@ -118,7 +118,7 @@ Reset `fixIterations` to 0 at the start of each slice.
    - **code-reviewer**: always;
    - **security-reviewer**: when `SECURITY_REVIEW=true`, passing the reasons;
    - **visual-reviewer**: when `VISUAL_REVIEW=true` and `SCREENSHOTS` > 0, passing the reasons, the spec's "Visual expectations" and the list of e2e files this branch added or changed.
-   Give each the spec and plan paths and the base `origin/main`.
+   Give each the spec and plan paths and the base `origin/develop`.
 3. Write all findings to `.agent/run/review.md`, grouped by reviewer and severity.
 4. No must-fix → Phase 5.
 5. Must-fix → review round + 1 (max 2):
