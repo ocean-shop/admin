@@ -34,6 +34,16 @@ const FAQ_SCHEMA: ContentSchema = {
   defaults: { title: 'Стандартний FAQ', items: [{ question: 'Як?' }] },
 };
 
+const EMAIL_SCHEMA: ContentSchema = {
+  key: 'email-otp-code',
+  label: 'Лист: код підтвердження',
+  group: 'email',
+  paths: [],
+  variables: [{ key: 'expiresInMinutes', label: 'скільки хвилин дійсний код' }],
+  fields: [{ kind: 'text', key: 'title', label: 'Заголовок', maxLength: 100, required: true }],
+  defaults: { title: 'Код підтвердження' },
+};
+
 const buildPage = (overrides: Partial<ContentPage> = {}): ContentPage => ({
   key: 'faq',
   label: 'Часті запитання',
@@ -121,6 +131,27 @@ describe('ContentEditor', () => {
     expect(buttonByText(CONTENT_EDITOR_TEXTS.SAVE_LABEL).disabled).toBe(true);
     expect(buttonByText(CONTENT_EDITOR_TEXTS.PUBLISH_LABEL).disabled).toBe(true);
     expect(buttonByText(CONTENT_EDITOR_TEXTS.DISCARD_DRAFT_LABEL).disabled).toBe(true);
+  });
+
+  it('does not list variables for a storefront page', async () => {
+    await setup();
+
+    expect(element.querySelector('.content-editor-variables')).toBeNull();
+  });
+
+  it('lists the email variables and hides the storefront paths for an email', async () => {
+    mockService.getSchemas.mockReturnValue(of([FAQ_SCHEMA, EMAIL_SCHEMA]));
+    mockService.getPage.mockReturnValue(
+      of(buildPage({ key: 'email-otp-code', draft: { title: 'Код' }, published: null })),
+    );
+    await setup('email-otp-code');
+
+    const variables = element.querySelector('.content-editor-variables');
+
+    expect(variables?.textContent).toContain(CONTENT_EDITOR_TEXTS.VARIABLES_TITLE);
+    expect(variables?.textContent).toContain('{expiresInMinutes}');
+    expect(variables?.textContent).toContain('скільки хвилин дійсний код');
+    expect(element.querySelector('.content-editor-paths')).toBeNull();
   });
 
   it('reports an unknown page', async () => {

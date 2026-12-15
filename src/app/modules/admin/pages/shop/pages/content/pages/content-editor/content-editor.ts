@@ -39,6 +39,7 @@ import {
   buildContentFieldViews,
 } from '../../helpers/content-form-schema/content-form-schema.helper';
 import { resolveContentEditorStatus } from '../../helpers/content-status/content-status.helper';
+import { buildContentVariableViews } from '../../helpers/content-variables/content-variables.helper';
 import { ContentField } from '../../models/content-field.model';
 import { ContentPage } from '../../models/content-page.model';
 import { ContentPageVariables } from '../../models/content-page-variables.model';
@@ -128,6 +129,9 @@ export class ContentEditor {
 
   protected readonly pageTitle = computed(() => this.schema()?.label ?? CONTENT_TEXTS.PAGE_TITLE);
   protected readonly storefrontPaths = computed(() => this.schema()?.paths.join(', ') ?? '');
+  protected readonly variables = computed(() =>
+    buildContentVariableViews(this.schema()?.variables),
+  );
   protected readonly breadcrumbItems = computed(() =>
     buildShopSectionPageBreadcrumbs(
       this.shopId(),

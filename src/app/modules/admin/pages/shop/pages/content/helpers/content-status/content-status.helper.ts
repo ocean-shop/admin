@@ -1,12 +1,15 @@
 import { formatDate } from '@core/helpers/value-format/value-format.helper';
 import { APP_ROUTES } from '@core/constants/routes.constants';
 import {
+  CONTENT_DEFAULT_PAGE_GROUP,
+  CONTENT_PAGE_SECTIONS,
   CONTENT_SECTION_PATH,
   CONTENT_STATUS_BADGES,
   CONTENT_TEXTS,
 } from '../../constants/content.constants';
 import { ContentEditorStatus } from '../../models/content-editor-status.type';
 import { ContentPageStatus } from '../../models/content-page-status.type';
+import { ContentPageSection } from '../../models/content-page-section.model';
 import { ContentPageSummary } from '../../models/content-page-summary.model';
 import { ContentPageView } from '../../models/content-page-view.model';
 
@@ -50,3 +53,16 @@ export const buildContentPageViews = (
     meta: buildContentPageMeta(page),
     editLink: buildContentEditorLink(shopId, page.key),
   }));
+
+/** Splits the list into titled cards (site pages, emails); empty cards are left out. */
+export const buildContentPageSections = (
+  shopId: string,
+  pages: readonly ContentPageSummary[],
+): ContentPageSection[] =>
+  CONTENT_PAGE_SECTIONS.map((section) => ({
+    ...section,
+    pages: buildContentPageViews(
+      shopId,
+      pages.filter((page) => (page.group ?? CONTENT_DEFAULT_PAGE_GROUP) === section.group),
+    ),
+  })).filter((section) => section.pages.length > 0);
