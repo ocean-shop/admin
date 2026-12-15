@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
@@ -19,8 +20,8 @@ describe('ShopLogoField', () => {
   let fixture: ComponentFixture<ShopLogoField>;
   let component: ShopLogoField;
   let element: HTMLElement;
-  let pickedSpy: ReturnType<typeof vi.fn>;
-  let removedSpy: ReturnType<typeof vi.fn>;
+  let pickedSpy: Mock<(value: string) => void>;
+  let removedSpy: Mock<() => void>;
 
   const fileInput = (): HTMLInputElement =>
     element.querySelector('input[type="file"]') as HTMLInputElement;
@@ -40,8 +41,11 @@ describe('ShopLogoField', () => {
     }) as unknown as FileList;
     const input = fileInput();
     Object.defineProperty(input, 'files', { value: fileList, configurable: true });
+    const handler = vi.spyOn(component as any, 'onFileSelected');
     input.dispatchEvent(new Event('change'));
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // wait for the async FileReader inside the handler, not a fixed delay (flaky under load)
+    await handler.mock.results.at(-1)?.value;
+    handler.mockRestore();
     await fixture.whenStable();
     fixture.detectChanges();
   };
@@ -55,8 +59,8 @@ describe('ShopLogoField', () => {
     fixture = TestBed.createComponent(ShopLogoField);
     component = fixture.componentInstance;
     element = fixture.nativeElement as HTMLElement;
-    pickedSpy = vi.fn();
-    removedSpy = vi.fn();
+    pickedSpy = vi.fn<(value: string) => void>();
+    removedSpy = vi.fn<() => void>();
     component.picked.subscribe(pickedSpy);
     component.removed.subscribe(removedSpy);
     await fixture.whenStable();

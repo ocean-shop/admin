@@ -5,14 +5,15 @@ import {
 } from '../../src/app/modules/admin/pages/shop/pages/shop-settings/constants/shop-settings.constants';
 import { expect, test } from '../fixtures/test';
 import {
+  E2E_LOGO_CDN_ORIGIN,
   E2E_SETTINGS_SHOP_ID,
+  mockLogoCdn,
   mockShopSettings,
-  mockShopSettingsUpdate,
 } from '../mocks/shop-settings.mock';
 import { E2E_LOGO_DATA_URL, E2E_LOGO_PNG_BASE64 } from '../mocks/shops.mock';
 
 const SETTINGS_URL = `/admin/shop/${E2E_SETTINGS_SHOP_ID}/settings`;
-const SAVED_LOGO = 'https://cdn.test/ocean-logo.png';
+const SAVED_LOGO = `${E2E_LOGO_CDN_ORIGIN}/ocean-logo.png`;
 
 const pngFile = {
   name: 'logo.png',
@@ -29,8 +30,8 @@ const pickLogo = async (page: Page, file: typeof pngFile): Promise<void> => {
 };
 
 test.describe('Shop settings (logo)', () => {
-  test.beforeEach(({ api }) => {
-    mockShopSettingsUpdate(api);
+  test.beforeEach(async ({ page }) => {
+    await mockLogoCdn(page);
   });
 
   test('shows an empty hint when the shop has no logo', async ({ page, api, capture }) => {

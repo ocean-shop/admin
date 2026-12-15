@@ -8,6 +8,7 @@ import {
 } from '../constants/e2e.constants';
 import { E2eUser, SUPER_ADMIN, mockSession } from '../mocks/auth.mock';
 import { mockLayout } from '../mocks/layout.mock';
+import { mockAdminProfile } from '../mocks/shops.mock';
 import { ApiMock } from './api-mock';
 
 type E2eOptions = {
@@ -49,6 +50,8 @@ export const test = base.extend<E2eOptions & E2eFixtures>({
       mockLayout(api);
       if (user) {
         mockSession(api, user);
+        // The layout's notifications load the signed-in admin's profile on every page.
+        mockAdminProfile(api, user);
         await page.addInitScript(
           ([key]) => window.localStorage.setItem(key, 'true'),
           [E2E_SESSION_HINT_KEY],
