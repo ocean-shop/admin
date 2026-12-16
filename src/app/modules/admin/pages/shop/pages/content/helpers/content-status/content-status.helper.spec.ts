@@ -3,6 +3,7 @@ import { CONTENT_STATUS_BADGES, CONTENT_TEXTS } from '../../constants/content.co
 import { ContentPageSummary } from '../../models/content-page-summary.model';
 import {
   buildContentEditorLink,
+  buildContentPageSections,
   buildContentPageViews,
   resolveContentEditorStatus,
 } from './content-status.helper';
@@ -82,6 +83,31 @@ describe('content status helpers', () => {
       ]);
 
       expect(view.badge).toBe(CONTENT_STATUS_BADGES.default);
+    });
+  });
+
+  describe('buildContentPageSections', () => {
+    it('splits site pages and emails into titled sections', () => {
+      const sections = buildContentPageSections('shop-1', [
+        buildSummary({ key: 'faq', group: 'site' }),
+        buildSummary({ key: 'email-otp-code', group: 'email' }),
+        buildSummary({ key: 'about' }),
+      ]);
+
+      expect(sections.map((section) => section.title)).toEqual([
+        CONTENT_TEXTS.SITE_PAGES_TITLE,
+        CONTENT_TEXTS.EMAIL_PAGES_TITLE,
+      ]);
+      expect(sections[0].pages.map((page) => page.key)).toEqual(['faq', 'about']);
+      expect(sections[1].pages.map((page) => page.key)).toEqual(['email-otp-code']);
+      expect(sections[1].icon).toBe('mail');
+    });
+
+    it('leaves out sections without pages', () => {
+      const sections = buildContentPageSections('shop-1', [buildSummary()]);
+
+      expect(sections).toHaveLength(1);
+      expect(sections[0].group).toBe('site');
     });
   });
 });

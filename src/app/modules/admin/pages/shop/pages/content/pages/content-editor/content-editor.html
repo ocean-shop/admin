@@ -46,6 +46,19 @@
       <span class="material-symbols-outlined" aria-hidden="true">{{ icons.STOREFRONT }}</span>
       {{ textData.STOREFRONT_PATHS_LABEL }} {{ storefrontPaths() }}
     </p>
+    } @if (variables().length > 0) {
+    <div class="content-editor-variables">
+      <p class="content-editor-variables-title">{{ textData.VARIABLES_TITLE }}</p>
+      <p class="content-editor-variables-description">{{ textData.VARIABLES_DESCRIPTION }}</p>
+      <ul class="content-editor-variables-list">
+        @for (variable of variables(); track variable.token) {
+        <li class="content-editor-variable">
+          <code class="content-editor-variable-token">{{ variable.token }}</code>
+          <span>{{ variable.label }}</span>
+        </li>
+        }
+      </ul>
+    </div>
     }
     <div class="content-editor-fields">
       @for (view of fieldViews(); track view.field.key) {

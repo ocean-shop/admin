@@ -4,6 +4,7 @@ import { ShopColorToken } from '../models/shop-color-token.type';
 import { ShopContrastPair } from '../models/shop-contrast-pair.model';
 import { ShopFeatureFlags } from '../models/shop-feature-flags.model';
 import { ShopFeatureOption } from '../models/shop-feature-option.model';
+import { ShopLogoState } from '../models/shop-logo-state.type';
 import { ShopSettingsStatus } from '../models/shop-settings-status.type';
 import { ShopSettingsStatusView } from '../models/shop-settings-status-view.model';
 
@@ -18,11 +19,16 @@ export const SHOP_SETTINGS_TEXTS = {
   FEATURES_DESCRIPTION: 'Зміни набудуть чинності на вітрині після збереження.',
   LOGO_TITLE: 'Логотип',
   LOGO_DESCRIPTION: 'Показується в шапці вітрини та на картці магазину',
-  LOGO_PICK_LABEL: 'Оберіть зображення логотипа',
+  LOGO_UPLOAD_LABEL: 'Завантажити',
+  LOGO_REPLACE_LABEL: 'Замінити',
+  LOGO_DELETE_LABEL: 'Видалити',
+  LOGO_RESTORE_LABEL: 'Повернути попередній логотип',
   LOGO_HINT: 'PNG, JPEG, WEBP, GIF або AVIF, до 10 МБ',
-  LOGO_EMPTY_MESSAGE: 'Логотип ще не завантажено',
+  LOGO_STATE_DEFAULT: 'Не задано — на вітрині буде типовий логотип',
+  LOGO_STATE_SAVED: 'Поточний логотип',
+  LOGO_STATE_PICKED: 'Новий логотип — збережіть зміни, щоб застосувати',
+  LOGO_STATE_DELETED: 'Логотип буде видалено після збереження — на вітрині буде типовий',
   LOGO_PREVIEW_ALT: 'Логотип магазину',
-  LOGO_REMOVE_LABEL: 'Прибрати вибраний логотип',
   FEATURE_ON: 'Увімкнено',
   FEATURE_OFF: 'Вимкнено',
   COLORS_TITLE: 'Колірна схема вітрини',
@@ -51,8 +57,10 @@ export const SHOP_SETTINGS_SECTION_PATH = 'settings';
 
 export const SHOP_SETTINGS_ICONS = {
   LOGO: 'image',
-  LOGO_UPLOAD: 'cloud_upload',
-  LOGO_REMOVE: 'close',
+  LOGO_UPLOAD: 'upload',
+  LOGO_DELETE: 'delete',
+  LOGO_RESTORE: 'undo',
+  LOGO_PLACEHOLDER: 'storefront',
   FEATURES: 'toggle_on',
   COLORS: 'palette',
   RESET: 'restart_alt',
@@ -65,6 +73,13 @@ export const SHOP_SETTINGS_STATUS_VIEWS: Record<ShopSettingsStatus, ShopSettings
   clean: { icon: 'check_circle', message: 'Усі зміни збережено', tone: 'success' },
   dirty: { icon: 'edit_note', message: 'Є незбережені зміни', tone: 'default' },
   invalid: { icon: 'error', message: 'Виправте HEX-коди, позначені червоним', tone: 'error' },
+};
+
+export const SHOP_LOGO_STATE_MESSAGES: Record<ShopLogoState, string> = {
+  default: SHOP_SETTINGS_TEXTS.LOGO_STATE_DEFAULT,
+  saved: SHOP_SETTINGS_TEXTS.LOGO_STATE_SAVED,
+  picked: SHOP_SETTINGS_TEXTS.LOGO_STATE_PICKED,
+  deleted: SHOP_SETTINGS_TEXTS.LOGO_STATE_DELETED,
 };
 
 /** Mirrors `DEFAULT_COLOR_SCHEME` in the API: the palette every shop starts with. */

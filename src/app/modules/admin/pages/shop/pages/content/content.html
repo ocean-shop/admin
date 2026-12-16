@@ -9,10 +9,10 @@
   <app-state-message [message]="textData.LOAD_ERROR_MESSAGE" />
   } @if (isLoading()) {
   <app-state-message [message]="textData.LOADING_MESSAGE" />
-  } @if (isReady()) {
-  <app-section-card [title]="textData.PAGES_TITLE" [icon]="icons.PAGES">
+  } @if (isReady()) { @for (section of sections(); track section.group) {
+  <app-section-card [title]="section.title" [icon]="section.icon">
     <ul class="content-pages">
-      @for (page of pages(); track page.key) {
+      @for (page of section.pages; track page.key) {
       <li>
         <a class="content-page" [routerLink]="page.editLink">
           <span class="content-page-info">
@@ -29,5 +29,5 @@
       }
     </ul>
   </app-section-card>
-  }
+  } }
 </app-page-layout>

@@ -6,11 +6,13 @@ export type ShopSettingsApiResponse = Partial<Record<keyof ShopFeatureFlags, boo
   shopId?: string | null;
   colorScheme?: Partial<ShopColorScheme> | null;
   updatedAt?: string | null;
-  logo?: string | null;
+  /** Saved logo (CDN URL). The request field is `logo`. */
+  logoUrl?: string | null;
 };
 
 /** Partial update: only the sent fields change. */
 export type ShopSettingsUpdatePayload = Partial<ShopFeatureFlags> & {
   colorScheme?: ShopColorSchemePatch;
-  logo?: string;
+  /** URL or image data URL; `null` removes the logo. */
+  logo?: string | null;
 };

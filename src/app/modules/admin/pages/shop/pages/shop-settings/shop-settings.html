@@ -17,9 +17,10 @@
   >
     <app-shop-logo-field
       [logo]="formModel().logo"
-      [canRemove]="isLogoChanged()"
+      [isChanged]="isLogoChanged()"
       (picked)="onLogoPicked($event)"
-      (removed)="onLogoRemoved()"
+      (deleted)="onLogoDeleted()"
+      (restored)="onLogoRestored()"
     />
   </app-section-card>
 

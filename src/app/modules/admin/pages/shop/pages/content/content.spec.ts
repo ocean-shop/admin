@@ -20,9 +20,18 @@ const PAGES: ContentPageSummary[] = [
   {
     key: 'faq',
     label: 'Часті запитання',
+    group: 'site',
     status: 'published',
     publishedAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',
+  },
+  {
+    key: 'email-otp-code',
+    label: 'Лист: код підтвердження',
+    group: 'email',
+    status: 'default',
+    publishedAt: null,
+    updatedAt: null,
   },
 ];
 
@@ -81,11 +90,25 @@ describe('Content', () => {
     const links = Array.from(element.querySelectorAll<HTMLAnchorElement>('a.content-page'));
 
     expect(mockService.getPages).toHaveBeenCalledWith('shop-1');
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(3);
     expect(links[0].getAttribute('href')).toBe('/admin/shop/shop-1/content/site');
     expect(links[0].textContent).toContain(CONTENT_TEXTS.META_DEFAULT);
     expect(links[0].textContent).toContain(CONTENT_STATUS_BADGES.default.label);
     expect(links[1].textContent).toContain('Часті запитання');
     expect(links[1].textContent).toContain(CONTENT_STATUS_BADGES.published.label);
+  });
+
+  it('lists emails in their own section after the site pages', async () => {
+    await setup();
+
+    const sections = Array.from(element.querySelectorAll('app-section-card'));
+
+    expect(sections).toHaveLength(2);
+    expect(sections[0].textContent).toContain(CONTENT_TEXTS.SITE_PAGES_TITLE);
+    expect(sections[0].querySelectorAll('a.content-page')).toHaveLength(2);
+    expect(sections[1].textContent).toContain(CONTENT_TEXTS.EMAIL_PAGES_TITLE);
+    expect(sections[1].querySelector('a.content-page')?.getAttribute('href')).toBe(
+      '/admin/shop/shop-1/content/email-otp-code',
+    );
   });
 });

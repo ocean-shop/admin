@@ -46,7 +46,7 @@ export const mapShopSettingsToFormData = (
     };
   }, {} as ShopColorScheme);
 
-  return { features, colors, logo: response?.logo?.trim() || '' };
+  return { features, colors, logo: response?.logoUrl?.trim() || '' };
 };
 
 /** Typed colors with invalid entries replaced by `fallback` (the saved palette). */
@@ -114,8 +114,9 @@ export const buildShopSettingsPayload = (
     payload.colorScheme = colorScheme;
   }
 
-  if (current.logo && current.logo !== saved.logo) {
-    payload.logo = current.logo;
+  // '' means "no logo": `null` makes the API drop it, so the storefront shows its default.
+  if (current.logo !== saved.logo) {
+    payload.logo = current.logo || null;
   }
 
   return payload;

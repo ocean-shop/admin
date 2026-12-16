@@ -59,10 +59,10 @@ describe('shop settings form helper', () => {
     });
 
     it('maps the logo, trimming it and falling back to an empty string', () => {
-      expect(mapShopSettingsToFormData({ logo: `  ${LOGO_URL} ` }).logo).toBe(LOGO_URL);
-      expect(mapShopSettingsToFormData({ logo: null }).logo).toBe('');
+      expect(mapShopSettingsToFormData({ logoUrl: `  ${LOGO_URL} ` }).logo).toBe(LOGO_URL);
+      expect(mapShopSettingsToFormData({ logoUrl: null }).logo).toBe('');
       expect(mapShopSettingsToFormData({}).logo).toBe('');
-      expect(mapShopSettingsToFormData({ logo: '   ' }).logo).toBe('');
+      expect(mapShopSettingsToFormData({ logoUrl: '   ' }).logo).toBe('');
     });
 
     it('handles a null color scheme', () => {
@@ -186,12 +186,16 @@ describe('shop settings form helper', () => {
       ).toEqual({ logo: LOGO_DATA_URL });
     });
 
-    it('omits the logo when unchanged or empty', () => {
+    it('omits the logo when unchanged', () => {
       const same = buildFormData({ logo: LOGO_URL });
       expect(buildShopSettingsPayload(same, same)).not.toHaveProperty('logo');
+      expect(buildShopSettingsPayload(buildFormData(), buildFormData())).not.toHaveProperty('logo');
+    });
+
+    it('sends null when the saved logo was deleted', () => {
       expect(
         buildShopSettingsPayload(buildFormData({ logo: '' }), buildFormData({ logo: LOGO_URL })),
-      ).not.toHaveProperty('logo');
+      ).toEqual({ logo: null });
     });
   });
 

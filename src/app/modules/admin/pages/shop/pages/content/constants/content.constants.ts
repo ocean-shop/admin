@@ -1,4 +1,6 @@
 import { ContentEditorStatus } from '../models/content-editor-status.type';
+import { ContentPageGroup } from '../models/content-page-group.type';
+import { ContentPageSectionConfig } from '../models/content-page-section-config.model';
 import { ContentPageStatus } from '../models/content-page-status.type';
 import { ContentPatternKind } from '../models/content-pattern-kind.type';
 import { ContentStatusBadge } from '../models/content-status-badge.model';
@@ -7,12 +9,13 @@ import { ContentStatusView } from '../models/content-status-view.model';
 export const CONTENT_TEXTS = {
   PAGE_TITLE: 'Контент сайту',
   PAGE_DESCRIPTION:
-    'Тексти вітрини: контакти, банер головної, інформаційні сторінки. Зміни бачать покупці лише після публікації.',
+    'Тексти вітрини (контакти, банер головної, інформаційні сторінки) та email-листів покупцям. Зміни діють лише після публікації.',
   SHOP_ID_REQUIRED_MESSAGE:
     'Відкрийте сторінку з коректним шляхом магазину (/shop/:shopId/content), щоб керувати контентом.',
   LOAD_ERROR_MESSAGE: 'Не вдалося завантажити контент. Спробуйте ще раз.',
   LOADING_MESSAGE: 'Завантаження контенту...',
-  PAGES_TITLE: 'Сторінки',
+  SITE_PAGES_TITLE: 'Сторінки сайту',
+  EMAIL_PAGES_TITLE: 'Email-листи',
   EDIT_LABEL: 'Редагувати',
   META_DEFAULT: 'Показується стандартний текст',
   META_PUBLISHED_PREFIX: 'Опубліковано',
@@ -25,6 +28,9 @@ export const CONTENT_EDITOR_TEXTS = {
   FIELDS_TITLE: 'Вміст сторінки',
   FIELDS_DESCRIPTION: 'Порожні необовʼязкові поля на сайті не показуються.',
   STOREFRONT_PATHS_LABEL: 'На сайті:',
+  VARIABLES_TITLE: 'Змінні для тексту листа',
+  VARIABLES_DESCRIPTION:
+    'Вставте змінну у фігурних дужках, і в листі її замінить значення. Посилання: [текст](https://...).',
   RESET_TO_DEFAULTS_LABEL: 'Стандартний текст',
   DISCARD_LABEL: 'Скасувати',
   SAVE_LABEL: 'Зберегти чернетку',
@@ -68,6 +74,15 @@ export const CONTENT_VALIDATION_TEXTS = {
 } as const;
 
 export const CONTENT_SECTION_PATH = 'content';
+
+/** Pages from an API that sends no group are storefront pages. */
+export const CONTENT_DEFAULT_PAGE_GROUP: ContentPageGroup = 'site';
+
+/** The cards of the content list, in display order. */
+export const CONTENT_PAGE_SECTIONS: readonly ContentPageSectionConfig[] = [
+  { group: 'site', title: CONTENT_TEXTS.SITE_PAGES_TITLE, icon: 'article' },
+  { group: 'email', title: CONTENT_TEXTS.EMAIL_PAGES_TITLE, icon: 'mail' },
+];
 
 export const CONTENT_ICONS = {
   PAGES: 'article',
