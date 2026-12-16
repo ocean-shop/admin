@@ -1,5 +1,29 @@
 @reference "../../../../../../../../../styles.scss";
 
+.content-editor-variables {
+  @apply flex flex-col gap-2 rounded-md bg-primary/5 p-4;
+}
+
+.content-editor-variables-title {
+  @apply m-0 text-title-sm text-on-surface;
+}
+
+.content-editor-variables-description {
+  @apply m-0 text-body-sm text-on-surface-variant;
+}
+
+.content-editor-variables-list {
+  @apply m-0 grid list-none gap-x-6 gap-y-1 p-0 sm:grid-cols-2;
+}
+
+.content-editor-variable {
+  @apply flex flex-wrap items-baseline gap-2 text-body-sm text-on-surface-variant;
+}
+
+.content-editor-variable-token {
+  @apply font-mono text-primary;
+}
+
 .content-editor-paths {
   @apply m-0 inline-flex items-center gap-2 text-body-sm text-on-surface-variant;
 }

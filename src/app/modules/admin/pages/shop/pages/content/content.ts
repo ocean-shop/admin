@@ -12,7 +12,7 @@ import { StateMessage } from '@ui/state-message/state-message';
 import { SHOP_QUERY_KEYS } from '../../constants/shop-query-keys.constants';
 import { buildShopPageBreadcrumbs } from '../../helpers/shop-breadcrumbs/shop-breadcrumbs.helper';
 import { CONTENT_ICONS, CONTENT_TEXTS } from './constants/content.constants';
-import { buildContentPageViews } from './helpers/content-status/content-status.helper';
+import { buildContentPageSections } from './helpers/content-status/content-status.helper';
 import { ContentService } from './services/content/content.service';
 
 @Component({
@@ -46,8 +46,8 @@ export class Content {
     () => this.isShopContextReady() && this.pagesQuery.isPending(),
   );
   protected readonly hasError = computed(() => this.pagesQuery.isError());
-  protected readonly pages = computed(() =>
-    buildContentPageViews(this.shopId() ?? '', this.pagesQuery.data() ?? []),
+  protected readonly sections = computed(() =>
+    buildContentPageSections(this.shopId() ?? '', this.pagesQuery.data() ?? []),
   );
-  protected readonly isReady = computed(() => this.pages().length > 0);
+  protected readonly isReady = computed(() => this.sections().length > 0);
 }

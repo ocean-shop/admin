@@ -21,14 +21,24 @@ describe('ShopLogoField', () => {
   let component: ShopLogoField;
   let element: HTMLElement;
   let pickedSpy: Mock<(value: string) => void>;
-  let removedSpy: Mock<() => void>;
+  let deletedSpy: Mock<() => void>;
+  let restoredSpy: Mock<() => void>;
 
   const fileInput = (): HTMLInputElement =>
     element.querySelector('input[type="file"]') as HTMLInputElement;
   const preview = (): HTMLImageElement | null =>
     element.querySelector(`img[alt="${SHOP_SETTINGS_TEXTS.LOGO_PREVIEW_ALT}"]`);
-  const removeButton = (): HTMLButtonElement | null =>
-    element.querySelector(`button[aria-label="${SHOP_SETTINGS_TEXTS.LOGO_REMOVE_LABEL}"]`);
+  const buttonByText = (text: string): HTMLButtonElement | null =>
+    Array.from(element.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes(text),
+    ) ?? null;
+  const restoreButton = (): HTMLButtonElement | null =>
+    element.querySelector(`button[aria-label="${SHOP_SETTINGS_TEXTS.LOGO_RESTORE_LABEL}"]`);
+  const setInputs = async (logo: string, isChanged = false): Promise<void> => {
+    fixture.componentRef.setInput('logo', logo);
+    fixture.componentRef.setInput('isChanged', isChanged);
+    await fixture.whenStable();
+  };
 
   const pngFile = (): File =>
     new File([Uint8Array.from(atob(PNG_BASE64), (char) => char.charCodeAt(0))], 'logo.png', {
@@ -60,48 +70,78 @@ describe('ShopLogoField', () => {
     component = fixture.componentInstance;
     element = fixture.nativeElement as HTMLElement;
     pickedSpy = vi.fn<(value: string) => void>();
-    removedSpy = vi.fn<() => void>();
+    deletedSpy = vi.fn<() => void>();
+    restoredSpy = vi.fn<() => void>();
     component.picked.subscribe(pickedSpy);
-    component.removed.subscribe(removedSpy);
+    component.deleted.subscribe(deletedSpy);
+    component.restored.subscribe(restoredSpy);
     await fixture.whenStable();
   });
 
-  it('renders the dropzone, hint and a file input limited to image types', () => {
-    expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOGO_PICK_LABEL);
+  it('renders the hint and a file input limited to image types', () => {
     expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOGO_HINT);
     expect(fileInput().id).toBe(SHOP_SETTINGS_LOGO_FIELD_ID);
     expect(fileInput().getAttribute('accept')).toBe(IMAGE_UPLOAD_ACCEPT);
   });
 
-  it('shows the empty message and no preview without a logo', () => {
-    expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOGO_EMPTY_MESSAGE);
+  it('without a logo shows the default state, an upload button and nothing to delete', () => {
+    expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOGO_STATE_DEFAULT);
     expect(preview()).toBeNull();
+    expect(buttonByText(SHOP_SETTINGS_TEXTS.LOGO_UPLOAD_LABEL)).not.toBeNull();
+    expect(buttonByText(SHOP_SETTINGS_TEXTS.LOGO_DELETE_LABEL)).toBeNull();
+    expect(restoreButton()).toBeNull();
   });
 
-  it('shows the preview instead of the empty message when a logo is set', async () => {
-    fixture.componentRef.setInput('logo', LOGO_URL);
-    await fixture.whenStable();
+  it('with a saved logo shows the preview, replace and delete, but no restore', async () => {
+    await setInputs(LOGO_URL);
 
     expect(preview()?.getAttribute('src')).toBe(LOGO_URL);
-    expect(element.textContent).not.toContain(SHOP_SETTINGS_TEXTS.LOGO_EMPTY_MESSAGE);
+    expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOGO_STATE_SAVED);
+    expect(buttonByText(SHOP_SETTINGS_TEXTS.LOGO_REPLACE_LABEL)).not.toBeNull();
+    expect(buttonByText(SHOP_SETTINGS_TEXTS.LOGO_UPLOAD_LABEL)).toBeNull();
+    expect(buttonByText(SHOP_SETTINGS_TEXTS.LOGO_DELETE_LABEL)).not.toBeNull();
+    expect(restoreButton()).toBeNull();
   });
 
-  it('shows the remove button only when canRemove is set', async () => {
-    expect(removeButton()).toBeNull();
+  it('with a picked logo shows the pending state and the restore button', async () => {
+    await setInputs(PNG_DATA_URL, true);
 
-    fixture.componentRef.setInput('canRemove', true);
-    await fixture.whenStable();
-
-    expect(removeButton()).not.toBeNull();
+    expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOGO_STATE_PICKED);
+    expect(restoreButton()).not.toBeNull();
   });
 
-  it('emits removed when the remove button is clicked', async () => {
-    fixture.componentRef.setInput('canRemove', true);
-    await fixture.whenStable();
+  it('with a deleted logo shows the deleted state, upload and restore', async () => {
+    await setInputs('', true);
 
-    removeButton()?.click();
+    expect(preview()).toBeNull();
+    expect(element.textContent).toContain(SHOP_SETTINGS_TEXTS.LOGO_STATE_DELETED);
+    expect(buttonByText(SHOP_SETTINGS_TEXTS.LOGO_UPLOAD_LABEL)).not.toBeNull();
+    expect(buttonByText(SHOP_SETTINGS_TEXTS.LOGO_DELETE_LABEL)).toBeNull();
+    expect(restoreButton()).not.toBeNull();
+  });
 
-    expect(removedSpy).toHaveBeenCalledTimes(1);
+  it('opens the file chooser from the upload button', () => {
+    const clickSpy = vi.spyOn(fileInput(), 'click');
+
+    buttonByText(SHOP_SETTINGS_TEXTS.LOGO_UPLOAD_LABEL)?.click();
+
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('emits deleted when the delete button is clicked', async () => {
+    await setInputs(LOGO_URL);
+
+    buttonByText(SHOP_SETTINGS_TEXTS.LOGO_DELETE_LABEL)?.click();
+
+    expect(deletedSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('emits restored when the restore button is clicked', async () => {
+    await setInputs('', true);
+
+    restoreButton()?.click();
+
+    expect(restoredSpy).toHaveBeenCalledTimes(1);
   });
 
   it('emits picked with the data URL for an image and clears the input', async () => {
